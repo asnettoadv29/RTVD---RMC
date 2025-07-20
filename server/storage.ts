@@ -40,6 +40,7 @@ export class MemStorage implements IStorage {
       ...insertProject, 
       id,
       name: `TVCA-${insertProject.municipality.substring(0, 3).toUpperCase()}-${id.toString().padStart(3, '0')}`,
+      currentResponsible: insertProject.currentResponsible || null,
       transmitter: insertProject.transmitter || null,
       receptionAntenna: insertProject.receptionAntenna || null,
       transmissionAntenna: insertProject.transmissionAntenna || null,

@@ -11,6 +11,9 @@ export function exportToExcel(projects: Project[]) {
     "Data Final": new Date(project.endDate).toLocaleDateString('pt-BR'),
     "Status": project.status === "em-andamento" ? "Em andamento" : 
               project.status === "atrasado" ? "Atrasado" : "Concluído",
+    "Andamento com": project.currentResponsible === "tecnologia" ? "Tecnologia" :
+                     project.currentResponsible === "compras" ? "Compras" :
+                     project.currentResponsible === "prefeitura" ? "Prefeitura" : "",
     "Transmissor": project.transmitter || "",
     "Antena Recepção": project.receptionAntenna || "",
     "Antena Transmissão": project.transmissionAntenna || "",
@@ -37,6 +40,7 @@ export function exportToExcel(projects: Project[]) {
     { wch: 12 }, // Data Início
     { wch: 12 }, // Data Final
     { wch: 15 }, // Status
+    { wch: 15 }, // Andamento com
     { wch: 20 }, // Transmissor
     { wch: 20 }, // Antena Recepção
     { wch: 20 }, // Antena Transmissão

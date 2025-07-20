@@ -28,6 +28,7 @@ export default function Dashboard() {
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [responsibleFilter, setResponsibleFilter] = useState<string>("all");
   const [municipalityFilter, setMunicipalityFilter] = useState<string>("");
   const { toast } = useToast();
 
@@ -78,9 +79,10 @@ export default function Dashboard() {
                          project.municipality.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          project.channel.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === "all" || project.status === statusFilter;
+    const matchesResponsible = responsibleFilter === "all" || project.currentResponsible === responsibleFilter;
     const matchesMunicipality = !municipalityFilter || project.municipality.toLowerCase().includes(municipalityFilter.toLowerCase());
     
-    return matchesSearch && matchesStatus && matchesMunicipality;
+    return matchesSearch && matchesStatus && matchesResponsible && matchesMunicipality;
   });
 
   const handleNewProject = () => {
@@ -213,6 +215,17 @@ export default function Dashboard() {
                 <SelectItem value="concluido">Concluído</SelectItem>
               </SelectContent>
             </Select>
+            <Select value={responsibleFilter} onValueChange={setResponsibleFilter}>
+              <SelectTrigger className="w-48 focus:ring-2 focus:ring-ms-blue focus:border-ms-blue">
+                <SelectValue placeholder="Andamento com" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos os Responsáveis</SelectItem>
+                <SelectItem value="tecnologia">Tecnologia</SelectItem>
+                <SelectItem value="compras">Compras</SelectItem>
+                <SelectItem value="prefeitura">Prefeitura</SelectItem>
+              </SelectContent>
+            </Select>
             <Input
               type="text"
               placeholder="Filtrar por município..."
@@ -239,6 +252,7 @@ export default function Dashboard() {
                   <TableHead className="text-ms-text-secondary font-medium">Data Início</TableHead>
                   <TableHead className="text-ms-text-secondary font-medium">Data Final</TableHead>
                   <TableHead className="text-ms-text-secondary font-medium">Status</TableHead>
+                  <TableHead className="text-ms-text-secondary font-medium">Andamento com</TableHead>
                   <TableHead className="text-ms-text-secondary font-medium">Responsável Técnico</TableHead>
                   <TableHead className="text-ms-text-secondary font-medium">Ações</TableHead>
                 </TableRow>
@@ -256,6 +270,12 @@ export default function Dashboard() {
                     <TableCell className="text-ms-text">{formatDate(project.endDate)}</TableCell>
                     <TableCell>
                       <StatusBadge status={project.status} endDate={project.endDate} />
+                    </TableCell>
+                    <TableCell className="text-ms-text">
+                      {project.currentResponsible === "tecnologia" && "Tecnologia"}
+                      {project.currentResponsible === "compras" && "Compras"}
+                      {project.currentResponsible === "prefeitura" && "Prefeitura"}
+                      {!project.currentResponsible && "-"}
                     </TableCell>
                     <TableCell className="text-ms-text">{project.technicalManager || '-'}</TableCell>
                     <TableCell>
@@ -282,8 +302,8 @@ export default function Dashboard() {
                 ))}
                 {filteredProjects.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={8} className="text-center py-8 text-ms-text-secondary">
-                      {searchTerm || (statusFilter !== "all") || municipalityFilter 
+                    <TableCell colSpan={9} className="text-center py-8 text-ms-text-secondary">
+                      {searchTerm || (statusFilter !== "all") || (responsibleFilter !== "all") || municipalityFilter 
                         ? "Nenhum projeto encontrado com os filtros aplicados." 
                         : "Nenhum projeto cadastrado. Clique em 'Novo Projeto' para começar."}
                     </TableCell>

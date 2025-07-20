@@ -32,6 +32,7 @@ export function ProjectModal({ isOpen, onClose, project }: ProjectModalProps) {
       startDate: "",
       endDate: "",
       status: "em-andamento",
+      currentResponsible: undefined,
       transmitter: "",
       receptionAntenna: "",
       transmissionAntenna: "",
@@ -55,6 +56,7 @@ export function ProjectModal({ isOpen, onClose, project }: ProjectModalProps) {
         startDate: project.startDate,
         endDate: project.endDate,
         status: project.status as "em-andamento" | "atrasado" | "concluido",
+        currentResponsible: project.currentResponsible as "tecnologia" | "compras" | "prefeitura" | undefined,
         transmitter: project.transmitter || "",
         receptionAntenna: project.receptionAntenna || "",
         transmissionAntenna: project.transmissionAntenna || "",
@@ -74,6 +76,7 @@ export function ProjectModal({ isOpen, onClose, project }: ProjectModalProps) {
         startDate: "",
         endDate: "",
         status: "em-andamento",
+        currentResponsible: undefined,
         transmitter: "",
         receptionAntenna: "",
         transmissionAntenna: "",
@@ -431,6 +434,29 @@ export function ProjectModal({ isOpen, onClose, project }: ProjectModalProps) {
                           <SelectItem value="em-andamento">Em andamento</SelectItem>
                           <SelectItem value="atrasado">Atrasado</SelectItem>
                           <SelectItem value="concluido">Concluído</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="currentResponsible"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-ms-text font-medium">Andamento com</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger className="focus:ring-2 focus:ring-ms-blue focus:border-ms-blue">
+                            <SelectValue placeholder="Selecione o responsável" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="tecnologia">Tecnologia</SelectItem>
+                          <SelectItem value="compras">Compras</SelectItem>
+                          <SelectItem value="prefeitura">Prefeitura</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />

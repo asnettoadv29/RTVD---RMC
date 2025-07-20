@@ -10,6 +10,7 @@ export const projects = pgTable("projects", {
   startDate: text("start_date").notNull(),
   endDate: text("end_date").notNull(),
   status: text("status").notNull().default("em-andamento"),
+  currentResponsible: text("current_responsible"),
   
   // Equipment
   transmitter: text("transmitter"),
@@ -43,6 +44,7 @@ export const insertProjectSchema = createInsertSchema(projects).omit({
   municipality: z.string().min(1, "Município é obrigatório"),
   channel: z.string().min(1, "Canal é obrigatório"),
   status: z.enum(["em-andamento", "atrasado", "concluido"]).default("em-andamento"),
+  currentResponsible: z.enum(["tecnologia", "compras", "prefeitura"]).optional(),
   transmitter: z.string().optional(),
   receptionAntenna: z.string().optional(),
   transmissionAntenna: z.string().optional(),
