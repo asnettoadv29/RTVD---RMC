@@ -49,9 +49,9 @@ RESTful API with the following endpoints:
 
 ### Storage Layer
 Implements an abstraction layer with `IStorage` interface:
-- `MemStorage` class for in-memory development/testing
-- Prepared for database storage implementation
+- `DatabaseStorage` class with PostgreSQL persistence via Drizzle ORM
 - Automatic project naming with municipality prefixes
+- Transactional data operations with proper error handling
 
 ### UI Components
 - **Dashboard**: Main interface with project listing, filtering, and statistics
@@ -63,11 +63,19 @@ Implements an abstraction layer with `IStorage` interface:
 
 1. **Client Requests**: React components use TanStack Query for data fetching
 2. **API Layer**: Express routes handle HTTP requests and responses
-3. **Storage Layer**: Storage abstraction manages data persistence
-4. **Database**: Drizzle ORM handles PostgreSQL operations
+3. **Storage Layer**: DatabaseStorage implements data persistence with PostgreSQL
+4. **Database**: Drizzle ORM handles PostgreSQL operations with proper typing
 5. **Response**: JSON responses sent back to client with error handling
 
 The application uses optimistic updates and automatic cache invalidation for a responsive user experience.
+
+## Recent Changes
+
+**January 20, 2025**: Successfully integrated PostgreSQL database
+- Replaced in-memory storage with persistent PostgreSQL database
+- Updated `DatabaseStorage` class to use Drizzle ORM operations
+- Migrated schema to database using `npm run db:push`
+- All data is now persisted between application restarts
 
 ## External Dependencies
 

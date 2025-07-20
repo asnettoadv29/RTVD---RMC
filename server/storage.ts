@@ -1,4 +1,6 @@
 import { projects, type Project, type InsertProject } from "@shared/schema";
+import { db } from "./db";
+import { eq, count, desc } from "drizzle-orm";
 
 export interface IStorage {
   getProject(id: number): Promise<Project | undefined>;
@@ -14,66 +16,62 @@ export interface IStorage {
   }>;
 }
 
-export class MemStorage implements IStorage {
-  private projects: Map<number, Project>;
-  private currentId: number;
-
-  constructor() {
-    this.projects = new Map();
-    this.currentId = 1;
-  }
-
+export class DatabaseStorage implements IStorage {
   async getProject(id: number): Promise<Project | undefined> {
-    return this.projects.get(id);
+    const [project] = await db.select().from(projects).where(eq(projects.id, id));
+    return project || undefined;
   }
 
   async getProjects(): Promise<Project[]> {
-    return Array.from(this.projects.values()).sort((a, b) => 
-      new Date(b.createdAt!).getTime() - new Date(a.createdAt!).getTime()
-    );
+    return await db.select().from(projects).orderBy(desc(projects.createdAt));
   }
 
   async createProject(insertProject: InsertProject): Promise<Project> {
-    const id = this.currentId++;
+    // Generate project name with municipality prefix
+    const municipalityPrefix = insertProject.municipality.substring(0, 3).toUpperCase();
+    
+    // Count existing projects for this municipality
+    const [result] = await db
+      .select({ count: count() })
+      .from(projects)
+      .where(eq(projects.municipality, insertProject.municipality));
+    
+    const projectCount = result.count + 1;
+    const projectName = `TVCA-${municipalityPrefix}-${projectCount.toString().padStart(3, '0')}`;
+
     const now = new Date();
-    const project: Project = { 
-      ...insertProject, 
-      id,
-      name: `TVCA-${insertProject.municipality.substring(0, 3).toUpperCase()}-${id.toString().padStart(3, '0')}`,
-      currentResponsible: insertProject.currentResponsible || null,
-      transmitter: insertProject.transmitter || null,
-      receptionAntenna: insertProject.receptionAntenna || null,
-      transmissionAntenna: insertProject.transmissionAntenna || null,
-      cablesConnectors: insertProject.cablesConnectors || null,
-      lnb: insertProject.lnb || null,
-      filters: insertProject.filters || null,
-      purchaseManager: insertProject.purchaseManager || null,
-      technicalManager: insertProject.technicalManager || null,
-      installationTeam: insertProject.installationTeam || null,
-      localContact: insertProject.localContact || null,
-      pendingItems: insertProject.pendingItems || null,
-      createdAt: now,
-      updatedAt: now
-    };
-    this.projects.set(id, project);
+    const [project] = await db
+      .insert(projects)
+      .values({
+        ...insertProject,
+        name: projectName,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .returning();
+    
     return project;
   }
 
   async updateProject(id: number, updates: Partial<InsertProject>): Promise<Project | undefined> {
-    const existing = this.projects.get(id);
-    if (!existing) return undefined;
-
-    const updated: Project = {
-      ...existing,
-      ...updates,
-      updatedAt: new Date(),
-    };
-    this.projects.set(id, updated);
-    return updated;
+    const [project] = await db
+      .update(projects)
+      .set({
+        ...updates,
+        updatedAt: new Date(),
+      })
+      .where(eq(projects.id, id))
+      .returning();
+    
+    return project || undefined;
   }
 
   async deleteProject(id: number): Promise<boolean> {
-    return this.projects.delete(id);
+    const result = await db
+      .delete(projects)
+      .where(eq(projects.id, id));
+    
+    return (result.rowCount ?? 0) > 0;
   }
 
   async getProjectStats(): Promise<{
@@ -82,7 +80,7 @@ export class MemStorage implements IStorage {
     delayed: number;
     completed: number;
   }> {
-    const allProjects = Array.from(this.projects.values());
+    const allProjects = await db.select().from(projects);
     const now = new Date();
     
     return {
@@ -97,4 +95,4 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
