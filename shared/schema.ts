@@ -34,6 +34,7 @@ export const projects = pgTable("projects", {
 
 export const insertProjectSchema = createInsertSchema(projects).omit({
   id: true,
+  name: true,
   createdAt: true,
   updatedAt: true,
 }).extend({

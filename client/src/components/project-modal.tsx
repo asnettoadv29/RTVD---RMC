@@ -95,7 +95,7 @@ export function ProjectModal({ isOpen, onClose, project }: ProjectModalProps) {
       const method = isEditing ? "PUT" : "POST";
       return apiRequest(method, url, data);
     },
-    onSuccess: () => {
+    onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ["/api/projects"] });
       queryClient.invalidateQueries({ queryKey: ["/api/projects/stats"] });
       toast({
