@@ -1,0 +1,108 @@
+# Project Management Dashboard
+
+## Overview
+
+This is a full-stack web application for managing TVCA (Television Community Access) projects. The system provides a comprehensive dashboard for tracking project progress, managing equipment, personnel, and schedules across different municipalities. It's built with a modern React frontend and Express.js backend, using PostgreSQL for data persistence.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+The application follows a monorepo structure with clear separation between client and server code:
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Build Tool**: Vite for fast development and optimized production builds
+- **UI Framework**: Shadcn/ui components with Radix UI primitives
+- **Styling**: Tailwind CSS with CSS variables for theming
+- **State Management**: TanStack Query (React Query) for server state management
+- **Routing**: Wouter for lightweight client-side routing
+- **Forms**: React Hook Form with Zod validation
+
+### Backend Architecture
+- **Runtime**: Node.js with Express.js framework
+- **Language**: TypeScript with ES modules
+- **Database ORM**: Drizzle ORM with PostgreSQL
+- **Database Provider**: Neon Database (serverless PostgreSQL)
+- **Build Tool**: esbuild for production bundling
+- **Development**: tsx for TypeScript execution
+
+## Key Components
+
+### Database Schema
+The application centers around a `projects` table with comprehensive project tracking:
+- Basic project info (name, municipality, channel, dates, status)
+- Equipment tracking (transmitters, antennas, cables, filters)
+- Personnel management (managers, technicians, installation teams)
+- Project status with automatic overdue detection
+
+### API Structure
+RESTful API with the following endpoints:
+- `GET /api/projects` - List all projects
+- `GET /api/projects/:id` - Get single project
+- `POST /api/projects` - Create new project
+- `PUT /api/projects/:id` - Update project (implied)
+- `DELETE /api/projects/:id` - Delete project (implied)
+- `GET /api/projects/stats` - Project statistics
+
+### Storage Layer
+Implements an abstraction layer with `IStorage` interface:
+- `MemStorage` class for in-memory development/testing
+- Prepared for database storage implementation
+- Automatic project naming with municipality prefixes
+
+### UI Components
+- **Dashboard**: Main interface with project listing, filtering, and statistics
+- **ProjectModal**: Form for creating/editing projects with validation
+- **StatusBadge**: Dynamic status display with overdue detection
+- **Excel Export**: XLSX export functionality for project data
+
+## Data Flow
+
+1. **Client Requests**: React components use TanStack Query for data fetching
+2. **API Layer**: Express routes handle HTTP requests and responses
+3. **Storage Layer**: Storage abstraction manages data persistence
+4. **Database**: Drizzle ORM handles PostgreSQL operations
+5. **Response**: JSON responses sent back to client with error handling
+
+The application uses optimistic updates and automatic cache invalidation for a responsive user experience.
+
+## External Dependencies
+
+### Database
+- **Neon Database**: Serverless PostgreSQL provider
+- **Connection**: Uses DATABASE_URL environment variable
+- **Migrations**: Drizzle Kit handles schema migrations
+
+### UI Libraries
+- **Radix UI**: Accessible component primitives
+- **Lucide React**: Icon library
+- **Tailwind CSS**: Utility-first styling
+- **Date-fns**: Date manipulation utilities
+
+### Development Tools
+- **Replit Integration**: Custom plugins for development environment
+- **TypeScript**: Full type safety across the stack
+- **ESLint/Prettier**: Code quality and formatting (implied)
+
+## Deployment Strategy
+
+### Development
+- **Hot Reload**: Vite development server with HMR
+- **API Development**: Express server with request logging
+- **Database**: Direct connection to Neon Database
+
+### Production Build
+1. **Frontend**: Vite builds optimized static assets to `dist/public`
+2. **Backend**: esbuild bundles server code to `dist/index.js`
+3. **Deployment**: Single Node.js process serves both API and static files
+4. **Database**: Production PostgreSQL instance via connection string
+
+### Environment Configuration
+- `NODE_ENV`: Controls development vs production behavior
+- `DATABASE_URL`: PostgreSQL connection string (required)
+- `REPL_ID`: Replit-specific environment detection
+
+The architecture supports easy scaling by separating concerns and using industry-standard tools for each layer.
