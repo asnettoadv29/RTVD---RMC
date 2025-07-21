@@ -165,46 +165,64 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-ms-neutral">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b border-gray-200 px-6 py-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-4">
-            <Radio className="text-ms-blue text-2xl" />
-            <h1 className="text-2xl font-semibold text-ms-text">Plano de Ação TV Digital</h1>
+      <header className="bg-white shadow-sm border-b border-gray-200 px-4 sm:px-6 py-4">
+        <div className="flex flex-col space-y-4 lg:flex-row lg:justify-between lg:items-center lg:space-y-0">
+          <div className="flex items-center space-x-3 sm:space-x-4">
+            <Radio className="text-ms-blue text-xl sm:text-2xl" />
+            <h1 className="text-lg sm:text-xl lg:text-2xl font-semibold text-ms-text">Plano de Ação TV Digital</h1>
           </div>
-          <div className="flex items-center space-x-4">
+          
+          {/* Mobile-responsive action buttons */}
+          <div className="flex flex-col space-y-3 lg:flex-row lg:items-center lg:space-y-0 lg:space-x-4">
+            {/* Session indicator - hide on small screens */}
             {isAuthenticated && (
-              <div className="flex items-center text-sm text-ms-text-secondary bg-green-50 px-3 py-1 rounded-full">
+              <div className="hidden lg:flex items-center text-sm text-ms-text-secondary bg-green-50 px-3 py-1 rounded-full">
                 <Shield className="h-4 w-4 mr-1 text-green-600" />
                 Sessão ativa: {getRemainingTimeFormatted()}
               </div>
             )}
-            <Button onClick={handleNewProject} className="bg-ms-blue text-white hover:bg-ms-blue-dark">
-              <Plus className="h-4 w-4 mr-2" />
-              Novo Projeto
-            </Button>
-            <Button 
-              onClick={() => setShowAnalytics(!showAnalytics)} 
-              variant={showAnalytics ? "default" : "outline"}
-              className={showAnalytics ? "bg-ms-blue text-white hover:bg-ms-blue-dark" : ""}
-            >
-              <BarChart3 className="h-4 w-4 mr-2" />
-              {showAnalytics ? "Ocultar Gráficos" : "Ver Gráficos"}
-            </Button>
-            <Button onClick={handleExportExcel} className="bg-ms-success text-white hover:bg-green-700">
-              <FileSpreadsheet className="h-4 w-4 mr-2" />
-              Exportar Excel
-            </Button>
-            {isAuthenticated && (
-              <Button onClick={handleLogout} variant="outline" className="text-red-600 border-red-200 hover:bg-red-50">
-                <LogOut className="h-4 w-4 mr-2" />
-                Sair
+            
+            {/* Action buttons - responsive layout */}
+            <div className="flex flex-col space-y-2 sm:flex-row sm:space-y-0 sm:space-x-2 lg:space-x-4">
+              <Button onClick={handleNewProject} className="w-full sm:w-auto bg-ms-blue text-white hover:bg-ms-blue-dark">
+                <Plus className="h-4 w-4 mr-2" />
+                <span className="hidden sm:inline">Novo Projeto</span>
+                <span className="sm:hidden">Novo</span>
               </Button>
+              <Button 
+                onClick={() => setShowAnalytics(!showAnalytics)} 
+                variant={showAnalytics ? "default" : "outline"}
+                className={`w-full sm:w-auto ${showAnalytics ? "bg-ms-blue text-white hover:bg-ms-blue-dark" : ""}`}
+              >
+                <BarChart3 className="h-4 w-4 mr-2" />
+                <span className="hidden sm:inline">{showAnalytics ? "Ocultar Gráficos" : "Ver Gráficos"}</span>
+                <span className="sm:hidden">Gráficos</span>
+              </Button>
+              <Button onClick={handleExportExcel} className="w-full sm:w-auto bg-ms-success text-white hover:bg-green-700">
+                <FileSpreadsheet className="h-4 w-4 mr-2" />
+                <span className="hidden sm:inline">Exportar Excel</span>
+                <span className="sm:hidden">Excel</span>
+              </Button>
+              {isAuthenticated && (
+                <Button onClick={handleLogout} variant="outline" className="w-full sm:w-auto text-red-600 border-red-200 hover:bg-red-50">
+                  <LogOut className="h-4 w-4 mr-2" />
+                  Sair
+                </Button>
+              )}
+            </div>
+            
+            {/* Mobile session indicator */}
+            {isAuthenticated && (
+              <div className="flex lg:hidden items-center justify-center text-xs text-ms-text-secondary bg-green-50 px-3 py-1 rounded-full">
+                <Shield className="h-3 w-3 mr-1 text-green-600" />
+                Sessão: {getRemainingTimeFormatted()}
+              </div>
             )}
           </div>
         </div>
       </header>
 
-      <div className="px-6 py-6">
+      <div className="px-4 sm:px-6 py-6">
         {/* Analytics Dashboard */}
         {showAnalytics && (
           <div className="mb-8">
@@ -213,13 +231,13 @@ export default function Dashboard() {
         )}
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
           <Card className="border border-gray-200">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-ms-text-secondary">Total de Projetos</p>
-                  <p className="text-3xl font-bold text-ms-text">{stats.total}</p>
+                  <p className="text-2xl sm:text-3xl font-bold text-ms-text">{stats.total}</p>
                 </div>
                 <FolderKanban className="h-8 w-8 text-ms-blue" />
               </div>
@@ -231,7 +249,7 @@ export default function Dashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-ms-text-secondary">Em Andamento</p>
-                  <p className="text-3xl font-bold text-ms-blue">{stats.inProgress}</p>
+                  <p className="text-2xl sm:text-3xl font-bold text-ms-blue">{stats.inProgress}</p>
                 </div>
                 <Clock className="h-8 w-8 text-ms-blue" />
               </div>
@@ -243,7 +261,7 @@ export default function Dashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-ms-text-secondary">Atrasados</p>
-                  <p className="text-3xl font-bold text-ms-warning">{stats.delayed}</p>
+                  <p className="text-2xl sm:text-3xl font-bold text-ms-warning">{stats.delayed}</p>
                 </div>
                 <AlertTriangle className="h-8 w-8 text-ms-warning" />
               </div>
@@ -255,7 +273,7 @@ export default function Dashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-ms-text-secondary">Concluídos</p>
-                  <p className="text-3xl font-bold text-ms-success">{stats.completed}</p>
+                  <p className="text-2xl sm:text-3xl font-bold text-ms-success">{stats.completed}</p>
                 </div>
                 <CheckCircle className="h-8 w-8 text-ms-success" />
               </div>
@@ -264,9 +282,9 @@ export default function Dashboard() {
         </div>
 
         {/* Filters */}
-        <Card className="border border-gray-200 p-6 mb-6">
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="flex-1 min-w-64">
+        <Card className="border border-gray-200 p-4 sm:p-6 mb-6">
+          <div className="flex flex-col space-y-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 sm:space-y-0">
+            <div className="flex-1 min-w-0 sm:min-w-64">
               <Input
                 type="text"
                 placeholder="Pesquisar projetos..."
@@ -275,40 +293,42 @@ export default function Dashboard() {
                 className="focus:ring-2 focus:ring-ms-blue focus:border-ms-blue"
               />
             </div>
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-48 focus:ring-2 focus:ring-ms-blue focus:border-ms-blue">
-                <SelectValue placeholder="Todos os Status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todos os Status</SelectItem>
-                <SelectItem value="em-andamento">Em Andamento</SelectItem>
-                <SelectItem value="atrasado">Atrasado</SelectItem>
-                <SelectItem value="concluido">Concluído</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select value={responsibleFilter} onValueChange={setResponsibleFilter}>
-              <SelectTrigger className="w-48 focus:ring-2 focus:ring-ms-blue focus:border-ms-blue">
-                <SelectValue placeholder="Andamento com" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todos os Responsáveis</SelectItem>
-                <SelectItem value="tecnologia">Tecnologia</SelectItem>
-                <SelectItem value="compras">Compras</SelectItem>
-                <SelectItem value="prefeitura">Prefeitura</SelectItem>
-              </SelectContent>
-            </Select>
-            <Input
-              type="text"
-              placeholder="Filtrar por município..."
-              value={municipalityFilter}
-              onChange={(e) => setMunicipalityFilter(e.target.value)}
-              className="w-48 focus:ring-2 focus:ring-ms-blue focus:border-ms-blue"
-            />
+            <div className="flex flex-col space-y-2 sm:flex-row sm:space-y-0 sm:space-x-2">
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-full sm:w-48 focus:ring-2 focus:ring-ms-blue focus:border-ms-blue">
+                  <SelectValue placeholder="Todos os Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos os Status</SelectItem>
+                  <SelectItem value="em-andamento">Em Andamento</SelectItem>
+                  <SelectItem value="atrasado">Atrasado</SelectItem>
+                  <SelectItem value="concluido">Concluído</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={responsibleFilter} onValueChange={setResponsibleFilter}>
+                <SelectTrigger className="w-full sm:w-48 focus:ring-2 focus:ring-ms-blue focus:border-ms-blue">
+                  <SelectValue placeholder="Andamento com" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos os Responsáveis</SelectItem>
+                  <SelectItem value="tecnologia">Tecnologia</SelectItem>
+                  <SelectItem value="compras">Compras</SelectItem>
+                  <SelectItem value="prefeitura">Prefeitura</SelectItem>
+                </SelectContent>
+              </Select>
+              <Input
+                type="text"
+                placeholder="Filtrar por município..."
+                value={municipalityFilter}
+                onChange={(e) => setMunicipalityFilter(e.target.value)}
+                className="w-full sm:w-48 focus:ring-2 focus:ring-ms-blue focus:border-ms-blue"
+              />
+            </div>
           </div>
         </Card>
 
-        {/* Projects Table */}
-        <Card className="border border-gray-200 overflow-hidden">
+        {/* Projects Table - Desktop */}
+        <Card className="border border-gray-200 overflow-hidden hidden lg:block">
           <div className="px-6 py-4 border-b border-gray-200">
             <h2 className="text-lg font-semibold text-ms-text">Projetos de Instalação TVCA</h2>
           </div>
@@ -384,6 +404,79 @@ export default function Dashboard() {
             </Table>
           </div>
         </Card>
+
+        {/* Projects Cards - Mobile & Tablet */}
+        <div className="space-y-4 lg:hidden">
+          {filteredProjects.map((project: Project) => (
+            <Card key={project.id} className="border border-gray-200 p-4">
+              <div className="space-y-3">
+                <div className="flex justify-between items-start">
+                  <div className="flex-1">
+                    <h3 className="font-medium text-ms-text">{project.name}</h3>
+                    <p className="text-sm text-ms-text-secondary">{project.municipality} - Canal {project.channel}</p>
+                  </div>
+                  <div className="flex items-center space-x-2 ml-4">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleEditProject(project)}
+                      className="text-ms-blue hover:text-ms-blue-dark"
+                    >
+                      <Edit className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleEditProject(project)}
+                      className="text-ms-text-secondary hover:text-ms-text"
+                    >
+                      <Eye className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+                
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div>
+                    <span className="text-ms-text-secondary">Início:</span>
+                    <p className="text-ms-text">{formatDate(project.startDate)}</p>
+                  </div>
+                  <div>
+                    <span className="text-ms-text-secondary">Fim:</span>
+                    <p className="text-ms-text">{formatDate(project.endDate)}</p>
+                  </div>
+                </div>
+                
+                <div className="flex flex-wrap gap-2 items-center">
+                  <StatusBadge status={project.status} endDate={project.endDate} />
+                  {project.currentResponsible && (
+                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                      {project.currentResponsible === "tecnologia" && "Tecnologia"}
+                      {project.currentResponsible === "compras" && "Compras"}
+                      {project.currentResponsible === "prefeitura" && "Prefeitura"}
+                    </span>
+                  )}
+                </div>
+                
+                {project.technicalManager && (
+                  <div className="text-sm">
+                    <span className="text-ms-text-secondary">Responsável:</span>
+                    <span className="text-ms-text ml-1">{project.technicalManager}</span>
+                  </div>
+                )}
+              </div>
+            </Card>
+          ))}
+          
+          {filteredProjects.length === 0 && (
+            <Card className="border border-gray-200 p-8 text-center">
+              <p className="text-ms-text-secondary">
+                {searchTerm || (statusFilter !== "all") || (responsibleFilter !== "all") || municipalityFilter 
+                  ? "Nenhum projeto encontrado com os filtros aplicados." 
+                  : "Nenhum projeto cadastrado. Clique em 'Novo Projeto' para começar."}
+              </p>
+            </Card>
+          )}
+        </div>
       </div>
 
       {/* Project Modal */}

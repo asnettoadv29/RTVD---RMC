@@ -51,9 +51,9 @@ export function LoginModal({ isOpen, onClose, onLogin }: LoginModalProps) {
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md mx-4 max-w-sm">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-ms-text">
+          <DialogTitle className="flex items-center gap-2 text-ms-text text-lg">
             <Lock className="h-5 w-5 text-ms-blue" />
             Acesso Restrito
           </DialogTitle>
@@ -100,20 +100,20 @@ export function LoginModal({ isOpen, onClose, onLogin }: LoginModalProps) {
             </div>
           </div>
 
-          <div className="flex gap-3 pt-4">
+          <div className="flex flex-col sm:flex-row gap-3 pt-4">
             <Button
               type="button"
               variant="outline"
               onClick={handleClose}
               disabled={isLoading}
-              className="flex-1"
+              className="w-full sm:flex-1 order-2 sm:order-1"
             >
               Cancelar
             </Button>
             <Button
               type="submit"
               disabled={isLoading}
-              className="flex-1 bg-ms-blue text-white hover:bg-ms-blue-dark"
+              className="w-full sm:flex-1 bg-ms-blue text-white hover:bg-ms-blue-dark order-1 sm:order-2"
             >
               {isLoading ? "Verificando..." : "Entrar"}
             </Button>
