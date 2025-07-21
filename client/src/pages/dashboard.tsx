@@ -125,7 +125,7 @@ export default function Dashboard() {
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-4">
             <Radio className="text-ms-blue text-2xl" />
-            <h1 className="text-2xl font-semibold text-ms-text">Sistema de Gestão TVCA</h1>
+            <h1 className="text-2xl font-semibold text-ms-text">Plano de Ação TV Digital</h1>
           </div>
           <div className="flex items-center space-x-4">
             <Button onClick={handleNewProject} className="bg-ms-blue text-white hover:bg-ms-blue-dark">

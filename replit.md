@@ -1,8 +1,8 @@
-# Project Management Dashboard
+# Plano de Ação TV Digital
 
 ## Overview
 
-This is a full-stack web application for managing TVCA (Television Community Access) projects. The system provides a comprehensive dashboard for tracking project progress, managing equipment, personnel, and schedules across different municipalities. It's built with a modern React frontend and Express.js backend, using PostgreSQL for data persistence.
+This is a full-stack web application for managing TV digital installation projects in Brazil. The system provides a comprehensive dashboard for tracking project progress, managing equipment, personnel, and schedules across different municipalities. It's built with a modern React frontend and Express.js backend, using PostgreSQL for data persistence.
 
 ## User Preferences
 
@@ -76,6 +76,7 @@ The application uses optimistic updates and automatic cache invalidation for a r
 - Updated `DatabaseStorage` class to use Drizzle ORM operations
 - Migrated schema to database using `npm run db:push`
 - All data is now persisted between application restarts
+- Changed system name from "Sistema de Gestão TVCA" to "Plano de Ação TV Digital"
 
 ## External Dependencies
 
