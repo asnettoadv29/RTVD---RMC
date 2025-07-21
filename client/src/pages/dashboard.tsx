@@ -14,10 +14,12 @@ import {
   CheckCircle, 
   FolderKanban,
   Edit,
-  Eye
+  Eye,
+  BarChart3
 } from "lucide-react";
 import { ProjectModal } from "@/components/project-modal";
 import { StatusBadge } from "@/components/status-badge";
+import { AnalyticsDashboard } from "@/components/analytics-dashboard";
 import { exportToExcel } from "@/lib/excel-export";
 import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -30,6 +32,7 @@ export default function Dashboard() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [responsibleFilter, setResponsibleFilter] = useState<string>("all");
   const [municipalityFilter, setMunicipalityFilter] = useState<string>("");
+  const [showAnalytics, setShowAnalytics] = useState(false);
   const { toast } = useToast();
 
   // Fetch projects
@@ -132,6 +135,14 @@ export default function Dashboard() {
               <Plus className="h-4 w-4 mr-2" />
               Novo Projeto
             </Button>
+            <Button 
+              onClick={() => setShowAnalytics(!showAnalytics)} 
+              variant={showAnalytics ? "default" : "outline"}
+              className={showAnalytics ? "bg-ms-blue text-white hover:bg-ms-blue-dark" : ""}
+            >
+              <BarChart3 className="h-4 w-4 mr-2" />
+              {showAnalytics ? "Ocultar Gráficos" : "Ver Gráficos"}
+            </Button>
             <Button onClick={handleExportExcel} className="bg-ms-success text-white hover:bg-green-700">
               <FileSpreadsheet className="h-4 w-4 mr-2" />
               Exportar Excel
@@ -141,6 +152,13 @@ export default function Dashboard() {
       </header>
 
       <div className="px-6 py-6">
+        {/* Analytics Dashboard */}
+        {showAnalytics && (
+          <div className="mb-8">
+            <AnalyticsDashboard projects={projects} />
+          </div>
+        )}
+
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <Card className="border border-gray-200">
