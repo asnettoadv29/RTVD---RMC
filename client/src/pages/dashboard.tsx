@@ -15,14 +15,18 @@ import {
   FolderKanban,
   Edit,
   Eye,
-  BarChart3
+  BarChart3,
+  LogOut,
+  Shield
 } from "lucide-react";
 import { ProjectModal } from "@/components/project-modal";
 import { StatusBadge } from "@/components/status-badge";
 import { AnalyticsDashboard } from "@/components/analytics-dashboard";
+import { LoginModal } from "@/components/login-modal";
 import { exportToExcel } from "@/lib/excel-export";
 import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/use-auth";
 import type { Project } from "@shared/schema";
 
 export default function Dashboard() {
@@ -33,7 +37,10 @@ export default function Dashboard() {
   const [responsibleFilter, setResponsibleFilter] = useState<string>("all");
   const [municipalityFilter, setMunicipalityFilter] = useState<string>("");
   const [showAnalytics, setShowAnalytics] = useState(false);
+  const [showLoginModal, setShowLoginModal] = useState(false);
+  const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
   const { toast } = useToast();
+  const { isAuthenticated, login, logout, getRemainingTimeFormatted } = useAuth();
 
   // Fetch projects
   const { data: projects = [], isLoading } = useQuery<Project[]>({
@@ -88,14 +95,48 @@ export default function Dashboard() {
     return matchesSearch && matchesStatus && matchesResponsible && matchesMunicipality;
   });
 
+  const requireAuth = (action: () => void) => {
+    if (isAuthenticated) {
+      action();
+    } else {
+      setPendingAction(() => action);
+      setShowLoginModal(true);
+    }
+  };
+
+  const handleLogin = async (password: string): Promise<boolean> => {
+    const success = await login(password);
+    if (success && pendingAction) {
+      pendingAction();
+      setPendingAction(null);
+      toast({
+        title: "Acesso autorizado",
+        description: "Você pode agora editar os projetos.",
+      });
+    }
+    return success;
+  };
+
   const handleNewProject = () => {
-    setEditingProject(null);
-    setIsModalOpen(true);
+    requireAuth(() => {
+      setEditingProject(null);
+      setIsModalOpen(true);
+    });
   };
 
   const handleEditProject = (project: Project) => {
-    setEditingProject(project);
-    setIsModalOpen(true);
+    requireAuth(() => {
+      setEditingProject(project);
+      setIsModalOpen(true);
+    });
+  };
+
+  const handleLogout = () => {
+    logout();
+    toast({
+      title: "Sessão encerrada",
+      description: "Você foi desconectado com sucesso.",
+    });
   };
 
   const handleExportExcel = () => {
@@ -131,6 +172,12 @@ export default function Dashboard() {
             <h1 className="text-2xl font-semibold text-ms-text">Plano de Ação TV Digital</h1>
           </div>
           <div className="flex items-center space-x-4">
+            {isAuthenticated && (
+              <div className="flex items-center text-sm text-ms-text-secondary bg-green-50 px-3 py-1 rounded-full">
+                <Shield className="h-4 w-4 mr-1 text-green-600" />
+                Sessão ativa: {getRemainingTimeFormatted()}
+              </div>
+            )}
             <Button onClick={handleNewProject} className="bg-ms-blue text-white hover:bg-ms-blue-dark">
               <Plus className="h-4 w-4 mr-2" />
               Novo Projeto
@@ -147,6 +194,12 @@ export default function Dashboard() {
               <FileSpreadsheet className="h-4 w-4 mr-2" />
               Exportar Excel
             </Button>
+            {isAuthenticated && (
+              <Button onClick={handleLogout} variant="outline" className="text-red-600 border-red-200 hover:bg-red-50">
+                <LogOut className="h-4 w-4 mr-2" />
+                Sair
+              </Button>
+            )}
           </div>
         </div>
       </header>
@@ -338,6 +391,16 @@ export default function Dashboard() {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         project={editingProject}
+      />
+
+      {/* Login Modal */}
+      <LoginModal
+        isOpen={showLoginModal}
+        onClose={() => {
+          setShowLoginModal(false);
+          setPendingAction(null);
+        }}
+        onLogin={handleLogin}
       />
     </div>
   );

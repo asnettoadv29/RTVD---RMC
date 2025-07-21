@@ -1,10 +1,32 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+
+// Senha de administrador (em produção, use variáveis de ambiente)
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
 import { insertProjectSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Auth endpoint
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const { password } = req.body;
+      
+      if (!password || typeof password !== "string") {
+        return res.status(400).json({ error: "Senha é obrigatória" });
+      }
+
+      if (password === ADMIN_PASSWORD) {
+        return res.json({ success: true });
+      } else {
+        return res.status(401).json({ error: "Senha incorreta" });
+      }
+    } catch (error) {
+      console.error("Erro no login:", error);
+      return res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
   
   // Get all projects
   app.get("/api/projects", async (req, res) => {
