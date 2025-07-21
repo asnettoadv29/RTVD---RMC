@@ -19,31 +19,46 @@ const RESPONSIBLE_COLORS = {
 };
 
 export function AnalyticsDashboard({ projects }: AnalyticsDashboardProps) {
+  // Helper function to check if project is delayed
+  const isProjectDelayed = (project: Project) => {
+    if (project.status === "concluido") return false;
+    const today = new Date();
+    const endDate = new Date(project.endDate);
+    today.setHours(0, 0, 0, 0);
+    endDate.setHours(0, 0, 0, 0);
+    return endDate < today;
+  };
+
   // Status distribution data
+  const delayedProjects = projects.filter(isProjectDelayed);
+  const inProgressProjects = projects.filter(p => p.status === "em-andamento" && !isProjectDelayed(p));
+  const completedProjects = projects.filter(p => p.status === "concluido");
+
   const statusData = [
-    { name: "Em Andamento", value: projects.filter(p => p.status === "em-andamento").length, color: COLORS["em-andamento"] },
-    { name: "Atrasado", value: projects.filter(p => {
-      if (p.status === "concluido") return false;
-      return new Date(p.endDate) < new Date();
-    }).length, color: COLORS["atrasado"] },
-    { name: "Concluído", value: projects.filter(p => p.status === "concluido").length, color: COLORS["concluido"] }
+    { name: "Em Andamento", value: inProgressProjects.length, color: COLORS["em-andamento"] },
+    { name: "Atrasado", value: delayedProjects.length, color: COLORS["atrasado"] },
+    { name: "Concluído", value: completedProjects.length, color: COLORS["concluido"] }
   ].filter(item => item.value > 0);
 
   // Projects by municipality
   const municipalityData = projects.reduce((acc, project) => {
     const existing = acc.find(item => item.municipality === project.municipality);
+    const isDelayed = isProjectDelayed(project);
+    const isInProgress = project.status === "em-andamento" && !isDelayed;
+    const isCompleted = project.status === "concluido";
+    
     if (existing) {
       existing.total += 1;
-      if (project.status === "em-andamento") existing.inProgress += 1;
-      if (project.status === "concluido") existing.completed += 1;
-      if (project.status !== "concluido" && new Date(project.endDate) < new Date()) existing.delayed += 1;
+      if (isInProgress) existing.inProgress += 1;
+      if (isCompleted) existing.completed += 1;
+      if (isDelayed) existing.delayed += 1;
     } else {
       acc.push({
         municipality: project.municipality,
         total: 1,
-        inProgress: project.status === "em-andamento" ? 1 : 0,
-        completed: project.status === "concluido" ? 1 : 0,
-        delayed: (project.status !== "concluido" && new Date(project.endDate) < new Date()) ? 1 : 0
+        inProgress: isInProgress ? 1 : 0,
+        completed: isCompleted ? 1 : 0,
+        delayed: isDelayed ? 1 : 0
       });
     }
     return acc;

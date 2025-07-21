@@ -7,7 +7,14 @@ interface StatusBadgeProps {
 }
 
 export function StatusBadge({ status, endDate }: StatusBadgeProps) {
-  const isOverdue = new Date(endDate) < new Date() && status !== "concluido";
+  const isOverdue = (() => {
+    if (status === "concluido") return false;
+    const today = new Date();
+    const projectEndDate = new Date(endDate);
+    today.setHours(0, 0, 0, 0);
+    projectEndDate.setHours(0, 0, 0, 0);
+    return projectEndDate < today;
+  })();
   
   const getStatusDisplay = () => {
     if (status === "concluido") {

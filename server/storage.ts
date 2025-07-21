@@ -81,16 +81,25 @@ export class DatabaseStorage implements IStorage {
     completed: number;
   }> {
     const allProjects = await db.select().from(projects);
-    const now = new Date();
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    const isProjectDelayed = (project: any) => {
+      if (project.status === "concluido") return false;
+      const endDate = new Date(project.endDate);
+      endDate.setHours(0, 0, 0, 0);
+      return endDate < today;
+    };
+    
+    const delayedProjects = allProjects.filter(isProjectDelayed);
+    const inProgressProjects = allProjects.filter(p => p.status === "em-andamento" && !isProjectDelayed(p));
+    const completedProjects = allProjects.filter(p => p.status === "concluido");
     
     return {
       total: allProjects.length,
-      inProgress: allProjects.filter(p => p.status === "em-andamento").length,
-      delayed: allProjects.filter(p => {
-        if (p.status === "concluido") return false;
-        return new Date(p.endDate) < now;
-      }).length,
-      completed: allProjects.filter(p => p.status === "concluido").length,
+      inProgress: inProgressProjects.length,
+      delayed: delayedProjects.length,
+      completed: completedProjects.length,
     };
   }
 }
