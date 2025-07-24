@@ -65,10 +65,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create new project
   app.post("/api/projects", async (req, res) => {
     try {
+      console.log("Dados recebidos:", req.body);
       const validatedData = insertProjectSchema.parse(req.body);
+      console.log("Dados validados:", validatedData);
       const project = await storage.createProject(validatedData);
+      console.log("Projeto criado:", project);
       res.status(201).json(project);
     } catch (error) {
+      console.error("Erro ao criar projeto:", error);
       if (error instanceof z.ZodError) {
         return res.status(400).json({ 
           message: "Validation error", 
