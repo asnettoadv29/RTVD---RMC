@@ -40,7 +40,7 @@ export function ProjectModal({ isOpen, onClose, project }: ProjectModalProps) {
       lnb: "",
       filters: "",
       purchaseManager: "",
-      technicalManager: "",
+      observation: "",
       installationTeam: "",
       localContact: "",
       pendingItems: "",
@@ -64,7 +64,7 @@ export function ProjectModal({ isOpen, onClose, project }: ProjectModalProps) {
         lnb: project.lnb || "",
         filters: project.filters || "",
         purchaseManager: project.purchaseManager || "",
-        technicalManager: project.technicalManager || "",
+        observation: project.observation || "",
         installationTeam: project.installationTeam || "",
         localContact: project.localContact || "",
         pendingItems: project.pendingItems || "",
@@ -84,7 +84,7 @@ export function ProjectModal({ isOpen, onClose, project }: ProjectModalProps) {
         lnb: "",
         filters: "",
         purchaseManager: "",
-        technicalManager: "",
+        observation: "",
         installationTeam: "",
         localContact: "",
         pendingItems: "",
@@ -359,15 +359,16 @@ export function ProjectModal({ isOpen, onClose, project }: ProjectModalProps) {
 
                 <FormField
                   control={form.control}
-                  name="technicalManager"
+                  name="observation"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-ms-text font-medium">Responsável Técnico</FormLabel>
+                      <FormLabel className="text-ms-text font-medium">Observação</FormLabel>
                       <FormControl>
-                        <Input
-                          placeholder="Nome completo"
+                        <Textarea
+                          placeholder="Observações sobre o projeto"
                           {...field}
                           className="focus:ring-2 focus:ring-ms-blue focus:border-ms-blue"
+                          rows={3}
                         />
                       </FormControl>
                       <FormMessage />

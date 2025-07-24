@@ -22,7 +22,7 @@ export const projects = pgTable("projects", {
   
   // Personnel
   purchaseManager: text("purchase_manager"),
-  technicalManager: text("technical_manager"),
+  observation: text("observation"),
   installationTeam: text("installation_team"),
   localContact: text("local_contact"),
   
@@ -52,7 +52,7 @@ export const insertProjectSchema = createInsertSchema(projects).omit({
   lnb: z.string().optional(),
   filters: z.string().optional(),
   purchaseManager: z.string().optional(),
-  technicalManager: z.string().optional(),
+  observation: z.string().optional(),
   installationTeam: z.string().optional(),
   localContact: z.string().optional(),
   pendingItems: z.string().optional(),

@@ -344,7 +344,7 @@ export default function Dashboard() {
                   <TableHead className="text-ms-text-secondary font-medium">Data Final</TableHead>
                   <TableHead className="text-ms-text-secondary font-medium">Status</TableHead>
                   <TableHead className="text-ms-text-secondary font-medium">Andamento com</TableHead>
-                  <TableHead className="text-ms-text-secondary font-medium">Responsável Técnico</TableHead>
+                  <TableHead className="text-ms-text-secondary font-medium">Observação</TableHead>
                   <TableHead className="text-ms-text-secondary font-medium">Ações</TableHead>
                 </TableRow>
               </TableHeader>
@@ -368,7 +368,7 @@ export default function Dashboard() {
                       {project.currentResponsible === "prefeitura" && "Prefeitura"}
                       {!project.currentResponsible && "-"}
                     </TableCell>
-                    <TableCell className="text-ms-text">{project.technicalManager || '-'}</TableCell>
+                    <TableCell className="text-ms-text">{project.observation || '-'}</TableCell>
                     <TableCell>
                       <div className="flex items-center space-x-2">
                         <Button
@@ -457,10 +457,10 @@ export default function Dashboard() {
                   )}
                 </div>
                 
-                {project.technicalManager && (
+                {project.observation && (
                   <div className="text-sm">
-                    <span className="text-ms-text-secondary">Responsável:</span>
-                    <span className="text-ms-text ml-1">{project.technicalManager}</span>
+                    <span className="text-ms-text-secondary">Observação:</span>
+                    <span className="text-ms-text ml-1">{project.observation}</span>
                   </div>
                 )}
               </div>
