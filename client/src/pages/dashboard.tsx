@@ -269,9 +269,9 @@ export default function Dashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-ms-text-secondary">Atrasados</p>
-                  <p className="text-2xl sm:text-3xl font-bold text-ms-warning">{stats.delayed}</p>
+                  <p className="text-2xl sm:text-3xl font-bold text-ms-danger">{stats.delayed}</p>
                 </div>
-                <AlertTriangle className="h-8 w-8 text-ms-warning" />
+                <AlertTriangle className="h-8 w-8 text-ms-danger" />
               </div>
             </CardContent>
           </Card>

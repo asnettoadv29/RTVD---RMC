@@ -7,9 +7,9 @@ interface AnalyticsDashboardProps {
 }
 
 const COLORS = {
-  "em-andamento": "#3B82F6",
-  "atrasado": "#EF4444", 
-  "concluido": "#10B981"
+  "em-andamento": "#3B82F6",      // Azul
+  "atrasado": "#F87171",          // Vermelho claro
+  "concluido": "#10B981"          // Verde
 };
 
 const RESPONSIBLE_COLORS = {

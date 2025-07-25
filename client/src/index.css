@@ -29,6 +29,7 @@
   --ms-blue-dark: hsl(207, 82%, 44%);
   --ms-success: hsl(120, 73%, 32%);
   --ms-warning: hsl(36, 100%, 50%);
+  --ms-danger: hsl(0, 70%, 70%);
   --ms-neutral-light: hsl(60, 8%, 95%);
   --ms-neutral: hsl(0, 0%, 98%);
   --ms-text: hsl(210, 10%, 20%);
@@ -81,6 +82,9 @@
   .text-ms-warning {
     color: var(--ms-warning);
   }
+  .text-ms-danger {
+    color: var(--ms-danger);
+  }
   .text-ms-text {
     color: var(--ms-text);
   }
@@ -98,6 +102,9 @@
   }
   .bg-ms-warning {
     background-color: var(--ms-warning);
+  }
+  .bg-ms-danger {
+    background-color: var(--ms-danger);
   }
   .bg-ms-neutral {
     background-color: var(--ms-neutral);
