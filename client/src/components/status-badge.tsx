@@ -9,6 +9,11 @@ interface StatusBadgeProps {
 export function StatusBadge({ status, endDate }: StatusBadgeProps) {
   const isOverdue = (() => {
     if (status === "concluido") return false;
+    
+    // Se o status é explicitamente "atrasado", contar como atrasado
+    if (status === "atrasado") return true;
+    
+    // Senão, verificar se a data de fim já passou
     const today = new Date();
     const projectEndDate = new Date(endDate);
     today.setHours(0, 0, 0, 0);
@@ -25,11 +30,11 @@ export function StatusBadge({ status, endDate }: StatusBadgeProps) {
       };
     }
     
-    if (isOverdue || status === "atrasado") {
+    if (isOverdue) {
       return {
         icon: AlertTriangle,
         text: "Atrasado",
-        className: "bg-red-100 text-red-800 hover:bg-red-100",
+        className: "bg-red-100 text-ms-danger hover:bg-red-100",
       };
     }
     

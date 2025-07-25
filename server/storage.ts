@@ -84,35 +84,21 @@ export class DatabaseStorage implements IStorage {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     
-    console.log("Calculando estatísticas. Data de hoje:", today.toISOString().split('T')[0]);
-    
     const isProjectDelayed = (project: any) => {
       if (project.status === "concluido") return false;
       
       // Se o status é explicitamente "atrasado", contar como atrasado
-      if (project.status === "atrasado") {
-        console.log(`Projeto ${project.name}: status=atrasado (manual), contando como atrasado`);
-        return true;
-      }
+      if (project.status === "atrasado") return true;
       
       // Senão, verificar se a data de fim já passou
       const endDate = new Date(project.endDate);
       endDate.setHours(0, 0, 0, 0);
-      const isDelayed = endDate < today;
-      console.log(`Projeto ${project.name}: endDate=${endDate.toISOString().split('T')[0]}, today=${today.toISOString().split('T')[0]}, atrasado=${isDelayed}`);
-      return isDelayed;
+      return endDate < today;
     };
     
     const delayedProjects = allProjects.filter(isProjectDelayed);
     const inProgressProjects = allProjects.filter(p => p.status === "em-andamento" && !isProjectDelayed(p));
     const completedProjects = allProjects.filter(p => p.status === "concluido");
-    
-    console.log("Estatísticas:", {
-      total: allProjects.length,
-      inProgress: inProgressProjects.length,
-      delayed: delayedProjects.length,
-      completed: completedProjects.length,
-    });
     
     return {
       total: allProjects.length,

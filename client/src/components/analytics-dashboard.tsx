@@ -22,6 +22,11 @@ export function AnalyticsDashboard({ projects }: AnalyticsDashboardProps) {
   // Helper function to check if project is delayed
   const isProjectDelayed = (project: Project) => {
     if (project.status === "concluido") return false;
+    
+    // Se o status é explicitamente "atrasado", contar como atrasado
+    if (project.status === "atrasado") return true;
+    
+    // Senão, verificar se a data de fim já passou
     const today = new Date();
     const endDate = new Date(project.endDate);
     today.setHours(0, 0, 0, 0);
