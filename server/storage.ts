@@ -88,6 +88,14 @@ export class DatabaseStorage implements IStorage {
     
     const isProjectDelayed = (project: any) => {
       if (project.status === "concluido") return false;
+      
+      // Se o status é explicitamente "atrasado", contar como atrasado
+      if (project.status === "atrasado") {
+        console.log(`Projeto ${project.name}: status=atrasado (manual), contando como atrasado`);
+        return true;
+      }
+      
+      // Senão, verificar se a data de fim já passou
       const endDate = new Date(project.endDate);
       endDate.setHours(0, 0, 0, 0);
       const isDelayed = endDate < today;
