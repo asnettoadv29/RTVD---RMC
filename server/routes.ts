@@ -1,13 +1,46 @@
 import type { Express } from "express";
+import express from "express";
 import { createServer, type Server } from "http";
+import { z } from "zod";
+import multer from "multer";
+import path from "path";
+import fs from "fs";
 import { storage } from "./storage";
+import { insertProjectSchema, insertProjectPhotoSchema } from "@shared/schema";
 
 // Senha de administrador (em produção, use variáveis de ambiente)
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
-import { insertProjectSchema } from "@shared/schema";
-import { z } from "zod";
+
+// Configuração do multer para upload de fotos
+const uploadDir = path.join(process.cwd(), "uploads");
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir, { recursive: true });
+}
+
+const upload = multer({
+  storage: multer.diskStorage({
+    destination: uploadDir,
+    filename: (req, file, cb) => {
+      const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+      cb(null, file.fieldname + '-' + uniqueSuffix + path.extname(file.originalname));
+    }
+  }),
+  fileFilter: (req, file, cb) => {
+    // Aceitar apenas imagens
+    if (file.mimetype.startsWith('image/')) {
+      cb(null, true);
+    } else {
+      cb(new Error('Apenas arquivos de imagem são permitidos!'));
+    }
+  },
+  limits: {
+    fileSize: 5 * 1024 * 1024 // 5MB
+  }
+});
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Servir arquivos estáticos de uploads
+  app.use('/uploads', express.static(uploadDir));
   // Auth endpoint
   app.post("/api/auth/login", async (req, res) => {
     try {
@@ -124,6 +157,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: "Project deleted successfully" });
     } catch (error) {
       res.status(500).json({ message: "Failed to delete project" });
+    }
+  });
+
+  // Photo routes
+  // Get project photos
+  app.get("/api/projects/:id/photos", async (req, res) => {
+    try {
+      const projectId = parseInt(req.params.id);
+      const photos = await storage.getProjectPhotos(projectId);
+      res.json(photos);
+    } catch (error) {
+      console.error("Error fetching photos:", error);
+      res.status(500).json({ message: "Failed to fetch photos" });
+    }
+  });
+
+  // Upload project photo
+  app.post("/api/projects/:id/photos", upload.single('photo'), async (req, res) => {
+    try {
+      const projectId = parseInt(req.params.id);
+      const file = req.file;
+      const description = req.body.description || "";
+
+      if (!file) {
+        return res.status(400).json({ message: "Nenhuma foto enviada" });
+      }
+
+      const photoData = {
+        projectId,
+        fileName: file.filename,
+        originalName: file.originalname,
+        description,
+      };
+
+      const photo = await storage.addProjectPhoto(photoData);
+      res.status(201).json(photo);
+    } catch (error) {
+      console.error("Error uploading photo:", error);
+      res.status(500).json({ message: "Falha ao enviar foto" });
+    }
+  });
+
+  // Delete project photo
+  app.delete("/api/photos/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const success = await storage.deleteProjectPhoto(id);
+      if (!success) {
+        return res.status(404).json({ message: "Photo not found" });
+      }
+      res.json({ message: "Photo deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting photo:", error);
+      res.status(500).json({ message: "Failed to delete photo" });
     }
   });
 

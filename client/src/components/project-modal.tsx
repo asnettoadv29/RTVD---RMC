@@ -1,9 +1,10 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import { X, Bolt, Users } from "lucide-react";
+import { X, Bolt, Users, Camera } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,6 +14,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useEffect } from "react";
+import { ProjectPhotos } from "./project-photos";
 
 interface ProjectModalProps {
   isOpen: boolean;
@@ -138,8 +140,21 @@ export function ProjectModal({ isOpen, onClose, project }: ProjectModalProps) {
           </DialogTitle>
         </DialogHeader>
 
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <Tabs defaultValue="details" className="w-full">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="details" className="flex items-center">
+              <Bolt className="h-4 w-4 mr-2" />
+              Detalhes do Projeto
+            </TabsTrigger>
+            <TabsTrigger value="photos" className="flex items-center" disabled={!isEditing}>
+              <Camera className="h-4 w-4 mr-2" />
+              Fotos {!isEditing && "(Salve o projeto primeiro)"}
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="details" className="mt-6">
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             {/* Basic Info */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <FormField
@@ -509,8 +524,16 @@ export function ProjectModal({ isOpen, onClose, project }: ProjectModalProps) {
                 }
               </Button>
             </div>
-          </form>
-        </Form>
+              </form>
+            </Form>
+          </TabsContent>
+
+          <TabsContent value="photos" className="mt-6">
+            {isEditing && project && (
+              <ProjectPhotos projectId={project.id} />
+            )}
+          </TabsContent>
+        </Tabs>
       </DialogContent>
     </Dialog>
   );

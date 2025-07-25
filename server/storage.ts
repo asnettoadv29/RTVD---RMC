@@ -1,4 +1,11 @@
-import { projects, type Project, type InsertProject } from "@shared/schema";
+import { 
+  projects, 
+  projectPhotos,
+  type Project, 
+  type InsertProject,
+  type ProjectPhoto,
+  type InsertProjectPhoto,
+} from "@shared/schema";
 import { db } from "./db";
 import { eq, count, desc } from "drizzle-orm";
 
@@ -14,6 +21,10 @@ export interface IStorage {
     delayed: number;
     completed: number;
   }>;
+  // Photo methods
+  getProjectPhotos(projectId: number): Promise<ProjectPhoto[]>;
+  addProjectPhoto(photo: InsertProjectPhoto): Promise<ProjectPhoto>;
+  deleteProjectPhoto(id: number): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -106,6 +117,21 @@ export class DatabaseStorage implements IStorage {
       delayed: delayedProjects.length,
       completed: completedProjects.length,
     };
+  }
+
+  // Photo methods
+  async getProjectPhotos(projectId: number): Promise<ProjectPhoto[]> {
+    return await db.select().from(projectPhotos).where(eq(projectPhotos.projectId, projectId));
+  }
+
+  async addProjectPhoto(photo: InsertProjectPhoto): Promise<ProjectPhoto> {
+    const [newPhoto] = await db.insert(projectPhotos).values(photo).returning();
+    return newPhoto;
+  }
+
+  async deleteProjectPhoto(id: number): Promise<boolean> {
+    const result = await db.delete(projectPhotos).where(eq(projectPhotos.id, id));
+    return (result.rowCount ?? 0) > 0;
   }
 }
 

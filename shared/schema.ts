@@ -58,5 +58,31 @@ export const insertProjectSchema = createInsertSchema(projects).omit({
   pendingItems: z.string().optional(),
 });
 
+// Project Photos table
+export const projectPhotos = pgTable("project_photos", {
+  id: serial("id").primaryKey(),
+  projectId: serial("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
+  fileName: text("file_name").notNull(),
+  originalName: text("original_name").notNull(),
+  description: text("description"),
+  uploadedAt: timestamp("uploaded_at").defaultNow(),
+});
+
+// Relations
+export const projectRelations = {
+  photos: {
+    from: projects,
+    to: projectPhotos,
+    relationship: "one-to-many",
+  },
+};
+
+export const insertProjectPhotoSchema = createInsertSchema(projectPhotos).omit({
+  id: true,
+  uploadedAt: true,
+});
+
 export type InsertProject = z.infer<typeof insertProjectSchema>;
 export type Project = typeof projects.$inferSelect;
+export type InsertProjectPhoto = z.infer<typeof insertProjectPhotoSchema>;
+export type ProjectPhoto = typeof projectPhotos.$inferSelect;
