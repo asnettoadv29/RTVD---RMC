@@ -87,19 +87,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/projects/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
+      console.log("Atualizando projeto ID:", id);
+      console.log("Dados recebidos:", req.body);
+      
       const validatedData = insertProjectSchema.partial().parse(req.body);
+      console.log("Dados validados:", validatedData);
+      
       const project = await storage.updateProject(id, validatedData);
+      console.log("Projeto atualizado:", project);
+      
       if (!project) {
         return res.status(404).json({ message: "Project not found" });
       }
       res.json(project);
     } catch (error) {
       if (error instanceof z.ZodError) {
+        console.error("Erro de validação:", error.errors);
         return res.status(400).json({ 
           message: "Validation error", 
           errors: error.errors 
         });
       }
+      console.error("Update project error:", error);
       res.status(500).json({ message: "Failed to update project" });
     }
   });
