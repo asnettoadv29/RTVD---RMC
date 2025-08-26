@@ -8,6 +8,8 @@ import {
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, count, desc } from "drizzle-orm";
+import path from "path";
+import fs from "fs";
 
 export interface IStorage {
   getProject(id: number): Promise<Project | undefined>;
@@ -121,7 +123,25 @@ export class DatabaseStorage implements IStorage {
 
   // Photo methods
   async getProjectPhotos(projectId: number): Promise<ProjectPhoto[]> {
-    return await db.select().from(projectPhotos).where(eq(projectPhotos.projectId, projectId));
+    const photos = await db.select().from(projectPhotos).where(eq(projectPhotos.projectId, projectId));
+    
+    // Verificar se os arquivos físicos existem e remover registros órfãos
+    const validPhotos: ProjectPhoto[] = [];
+    const uploadDir = path.join(process.cwd(), "uploads");
+    
+    for (const photo of photos) {
+      const filePath = path.join(uploadDir, photo.fileName);
+      
+      if (fs.existsSync(filePath)) {
+        validPhotos.push(photo);
+      } else {
+        // Arquivo não existe, remover registro do banco
+        console.log(`Removendo registro órfão: ${photo.fileName}`);
+        await db.delete(projectPhotos).where(eq(projectPhotos.id, photo.id));
+      }
+    }
+    
+    return validPhotos;
   }
 
   async addProjectPhoto(photo: InsertProjectPhoto): Promise<ProjectPhoto> {
@@ -130,6 +150,27 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteProjectPhoto(id: number): Promise<boolean> {
+    // Primeiro, buscar informações da foto
+    const [photo] = await db.select().from(projectPhotos).where(eq(projectPhotos.id, id));
+    
+    if (!photo) {
+      return false;
+    }
+    
+    // Remover arquivo físico se existir
+    const uploadDir = path.join(process.cwd(), "uploads");
+    const filePath = path.join(uploadDir, photo.fileName);
+    
+    if (fs.existsSync(filePath)) {
+      try {
+        fs.unlinkSync(filePath);
+        console.log(`Arquivo removido: ${photo.fileName}`);
+      } catch (error) {
+        console.error(`Erro ao remover arquivo ${photo.fileName}:`, error);
+      }
+    }
+    
+    // Remover registro do banco
     const result = await db.delete(projectPhotos).where(eq(projectPhotos.id, id));
     return (result.rowCount ?? 0) > 0;
   }
