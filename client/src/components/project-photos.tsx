@@ -25,9 +25,11 @@ export function ProjectPhotos({ projectId }: ProjectPhotosProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
-  // Fetch photos
+  // Fetch photos com cache mais agressivo
   const { data: photos = [], isLoading } = useQuery<ProjectPhoto[]>({
     queryKey: [`/api/projects/${projectId}/photos`],
+    staleTime: 0, // Sempre revalidar
+    gcTime: 0, // Não manter cache por muito tempo
   });
 
   // Upload mutation
@@ -49,7 +51,13 @@ export function ProjectPhotos({ projectId }: ProjectPhotosProps) {
       return response.json();
     },
     onSuccess: () => {
+      // Invalidação mais agressiva após upload
       queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/photos`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/projects`] });
+      
+      // Forçar refetch imediato
+      queryClient.refetchQueries({ queryKey: [`/api/projects/${projectId}/photos`] });
+      
       setSelectedFile(null);
       setDescription("");
       if (fileInputRef.current) {
@@ -83,7 +91,13 @@ export function ProjectPhotos({ projectId }: ProjectPhotosProps) {
       return response.json();
     },
     onSuccess: () => {
+      // Invalidação mais agressiva do cache
       queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/photos`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/projects`] });
+      
+      // Forçar refetch imediato
+      queryClient.refetchQueries({ queryKey: [`/api/projects/${projectId}/photos`] });
+      
       toast({
         title: "Foto excluída",
         description: "A foto foi removida do projeto.",
@@ -217,12 +231,19 @@ export function ProjectPhotos({ projectId }: ProjectPhotosProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {photos.map((photo) => (
               <Card key={photo.id} className="overflow-hidden">
-                <div className="relative bg-gray-100">
+                <div className="relative bg-gray-100 overflow-hidden" style={{ minHeight: '192px' }}>
                   <img
-                    src={`/uploads/${photo.fileName}`}
+                    src={`/uploads/${photo.fileName}?v=${Date.now()}`}
                     alt={photo.description || photo.originalName}
-                    className="w-full h-48 object-cover"
+                    className="w-full h-48 object-cover block"
                     loading="lazy"
+                    style={{ 
+                      maxWidth: '100%', 
+                      width: '100%',
+                      height: '192px', 
+                      objectFit: 'cover',
+                      display: 'block'
+                    }}
                     onError={(e) => {
                       console.log(`❌ Erro ao carregar imagem: /uploads/${photo.fileName}`);
                       console.log(`User agent: ${navigator.userAgent}`);
@@ -274,11 +295,13 @@ export function ProjectPhotos({ projectId }: ProjectPhotosProps) {
                             newSet.delete(photo.id);
                             return newSet;
                           });
-                          // Force reload
-                          const img = document.querySelector(`img[src="/uploads/${photo.fileName}"]`) as HTMLImageElement;
+                          // Force reload com timestamp único
+                          const timestamp = Date.now();
+                          const img = document.querySelector(`img[src*="${photo.fileName}"]`) as HTMLImageElement;
                           if (img) {
-                            img.src = `/uploads/${photo.fileName}?t=${Date.now()}`;
+                            img.src = `/uploads/${photo.fileName}?reload=${timestamp}`;
                           }
+                          console.log(`🔄 Forçando reload: /uploads/${photo.fileName}?reload=${timestamp}`);
                         }}
                       >
                         Tentar novamente
