@@ -39,8 +39,24 @@ const upload = multer({
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Servir arquivos estáticos de uploads
-  app.use('/uploads', express.static(uploadDir));
+  // Servir arquivos estáticos de uploads com configurações otimizadas para mobile
+  app.use('/uploads', express.static(uploadDir, {
+    setHeaders: (res, path) => {
+      // Definir cache e tipo de conteúdo apropriados
+      res.setHeader('Cache-Control', 'public, max-age=86400'); // 24 horas
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.setHeader('Accept-Ranges', 'bytes');
+      
+      // Garantir tipo MIME correto baseado na extensão
+      if (path.endsWith('.jpg') || path.endsWith('.jpeg')) {
+        res.setHeader('Content-Type', 'image/jpeg');
+      } else if (path.endsWith('.png')) {
+        res.setHeader('Content-Type', 'image/png');
+      } else if (path.endsWith('.gif')) {
+        res.setHeader('Content-Type', 'image/gif');
+      }
+    }
+  }));
   // Auth endpoint
   app.post("/api/auth/login", async (req, res) => {
     try {

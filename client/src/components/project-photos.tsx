@@ -20,6 +20,8 @@ export function ProjectPhotos({ projectId }: ProjectPhotosProps) {
   const [description, setDescription] = useState("");
   const [isUploading, setIsUploading] = useState(false);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
+  const [loadingImages, setLoadingImages] = useState<Set<number>>(new Set());
+  const [failedImages, setFailedImages] = useState<Set<number>>(new Set());
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
@@ -215,12 +217,74 @@ export function ProjectPhotos({ projectId }: ProjectPhotosProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {photos.map((photo) => (
               <Card key={photo.id} className="overflow-hidden">
-                <div className="relative">
+                <div className="relative bg-gray-100">
                   <img
                     src={`/uploads/${photo.fileName}`}
                     alt={photo.description || photo.originalName}
                     className="w-full h-48 object-cover"
+                    loading="lazy"
+                    onError={(e) => {
+                      console.log(`❌ Erro ao carregar imagem: /uploads/${photo.fileName}`);
+                      console.log(`User agent: ${navigator.userAgent}`);
+                      console.log(`Tamanho da tela: ${window.innerWidth}x${window.innerHeight}`);
+                      setFailedImages(prev => new Set([...prev, photo.id]));
+                      setLoadingImages(prev => {
+                        const newSet = new Set(prev);
+                        newSet.delete(photo.id);
+                        return newSet;
+                      });
+                    }}
+                    onLoad={(e) => {
+                      console.log(`✅ Imagem carregada com sucesso: /uploads/${photo.fileName}`);
+                      setLoadingImages(prev => {
+                        const newSet = new Set(prev);
+                        newSet.delete(photo.id);
+                        return newSet;
+                      });
+                      setFailedImages(prev => {
+                        const newSet = new Set(prev);
+                        newSet.delete(photo.id);
+                        return newSet;
+                      });
+                    }}
+                    onLoadStart={() => {
+                      console.log(`🔄 Iniciando carregamento: /uploads/${photo.fileName}`);
+                      setLoadingImages(prev => new Set([...prev, photo.id]));
+                    }}
                   />
+                  
+                  {/* Loading indicator */}
+                  {loadingImages.has(photo.id) && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-gray-200 bg-opacity-75">
+                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ms-blue"></div>
+                    </div>
+                  )}
+                  
+                  {/* Error indicator */}
+                  {failedImages.has(photo.id) && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-red-50 text-red-600">
+                      <Camera className="h-8 w-8 mb-2" />
+                      <span className="text-sm font-medium">Erro ao carregar</span>
+                      <span className="text-xs">{photo.originalName}</span>
+                      <button 
+                        className="mt-2 text-xs bg-red-100 px-2 py-1 rounded"
+                        onClick={() => {
+                          setFailedImages(prev => {
+                            const newSet = new Set(prev);
+                            newSet.delete(photo.id);
+                            return newSet;
+                          });
+                          // Force reload
+                          const img = document.querySelector(`img[src="/uploads/${photo.fileName}"]`) as HTMLImageElement;
+                          if (img) {
+                            img.src = `/uploads/${photo.fileName}?t=${Date.now()}`;
+                          }
+                        }}
+                      >
+                        Tentar novamente
+                      </button>
+                    </div>
+                  )}
                   
                   {/* Actions overlay */}
                   <div className="absolute top-2 right-2 flex space-x-1">
@@ -241,6 +305,9 @@ export function ProjectPhotos({ projectId }: ProjectPhotosProps) {
                             src={`/uploads/${photo.fileName}`}
                             alt={photo.description || photo.originalName}
                             className="w-full max-h-[80vh] object-contain"
+                            onError={(e) => {
+                              console.log(`Erro ao carregar preview: /uploads/${photo.fileName}`);
+                            }}
                           />
                         </div>
                       </DialogContent>
