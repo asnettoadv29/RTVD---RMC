@@ -26,8 +26,14 @@ const availableFields: FieldConfig[] = [
     };
     return p.status ? (statusMap[p.status] || p.status) : "-";
   }},
-  { id: "startDate", label: "Data Início", getValue: (p) => p.startDate || "-" },
-  { id: "endDate", label: "Data Fim", getValue: (p) => p.endDate || "-" },
+  { id: "startDate", label: "Data Início", getValue: (p) => {
+    if (!p.startDate) return "-";
+    return new Date(p.startDate).toLocaleDateString('pt-BR');
+  }},
+  { id: "endDate", label: "Data Fim", getValue: (p) => {
+    if (!p.endDate) return "-";
+    return new Date(p.endDate).toLocaleDateString('pt-BR');
+  }},
   { id: "currentResponsible", label: "Responsável Atual", getValue: (p) => {
     const respMap: Record<string, string> = {
       "tecnologia": "Tecnologia",
