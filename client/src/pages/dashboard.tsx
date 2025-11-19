@@ -19,8 +19,10 @@ import {
   BarChart3,
   LogOut,
   Shield,
-  Trash2
+  Trash2,
+  Printer
 } from "lucide-react";
+import { Link } from "wouter";
 import { ProjectModal } from "@/components/project-modal";
 import { StatusBadge } from "@/components/status-badge";
 import { AnalyticsDashboard } from "@/components/analytics-dashboard";
@@ -206,13 +208,20 @@ export default function Dashboard() {
                 <span className="hidden sm:inline">{showAnalytics ? "Ocultar Gráficos" : "Ver Gráficos"}</span>
                 <span className="sm:hidden">Gráficos</span>
               </Button>
-              <Button onClick={handleExportExcel} className="w-full sm:w-auto bg-ms-success text-white hover:bg-green-700">
+              <Button onClick={handleExportExcel} className="w-full sm:w-auto bg-ms-success text-white hover:bg-green-700" data-testid="button-export-excel">
                 <FileSpreadsheet className="h-4 w-4 mr-2" />
                 <span className="hidden sm:inline">Exportar Excel</span>
                 <span className="sm:hidden">Excel</span>
               </Button>
+              <Link href="/print">
+                <Button variant="outline" className="w-full sm:w-auto" data-testid="button-print-page">
+                  <Printer className="h-4 w-4 mr-2" />
+                  <span className="hidden sm:inline">Imprimir</span>
+                  <span className="sm:hidden">Imprimir</span>
+                </Button>
+              </Link>
               {isAuthenticated && (
-                <Button onClick={handleLogout} variant="outline" className="w-full sm:w-auto text-red-600 border-red-200 hover:bg-red-50">
+                <Button onClick={handleLogout} variant="outline" className="w-full sm:w-auto text-red-600 border-red-200 hover:bg-red-50" data-testid="button-logout">
                   <LogOut className="h-4 w-4 mr-2" />
                   Sair
                 </Button>
