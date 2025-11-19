@@ -24,7 +24,7 @@ const availableFields: FieldConfig[] = [
       "atrasado": "Atrasado",
       "concluido": "Concluído"
     };
-    return statusMap[p.status] || p.status;
+    return p.status ? (statusMap[p.status] || p.status) : "-";
   }},
   { id: "startDate", label: "Data Início", getValue: (p) => p.startDate || "-" },
   { id: "endDate", label: "Data Fim", getValue: (p) => p.endDate || "-" },
@@ -35,7 +35,7 @@ const availableFields: FieldConfig[] = [
       "juridico": "Jurídico",
       "prefeitura": "Prefeitura"
     };
-    return respMap[p.currentResponsible] || p.currentResponsible || "-";
+    return p.currentResponsible ? (respMap[p.currentResponsible] || p.currentResponsible) : "-";
   }},
   { id: "transmitter", label: "Transmissor", getValue: (p) => p.transmitter || "-" },
   { id: "receptionAntenna", label: "Antena Recepção", getValue: (p) => p.receptionAntenna || "-" },
