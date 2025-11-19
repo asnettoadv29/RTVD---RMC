@@ -13,11 +13,29 @@ interface FieldConfig {
   getValue: (project: Project) => string;
 }
 
+// Helper function to check if a project is delayed
+const isProjectDelayed = (project: Project): boolean => {
+  if (project.status === "concluido") return false;
+  if (project.status === "atrasado") return true;
+  
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const endDate = new Date(project.endDate);
+  endDate.setHours(0, 0, 0, 0);
+  
+  return endDate < today;
+};
+
 const availableFields: FieldConfig[] = [
   { id: "name", label: "Nome do Projeto", getValue: (p) => p.name || "-" },
   { id: "municipality", label: "Município", getValue: (p) => p.municipality || "-" },
   { id: "channel", label: "Canal", getValue: (p) => p.channel || "-" },
   { id: "status", label: "Status", getValue: (p) => {
+    // Calculate actual status including delayed projects
+    if (isProjectDelayed(p)) {
+      return "Atrasado";
+    }
+    
     const statusMap: Record<string, string> = {
       "planejamento": "Planejamento",
       "em-andamento": "Em Andamento",
