@@ -87,12 +87,33 @@ export default function Dashboard() {
     },
   });
 
+  // Helper function to check if a project is delayed
+  const isProjectDelayed = (project: Project): boolean => {
+    if (project.status === "concluido") return false;
+    if (project.status === "atrasado") return true;
+    
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const endDate = new Date(project.endDate);
+    endDate.setHours(0, 0, 0, 0);
+    
+    return endDate < today;
+  };
+
   // Filter projects
   const filteredProjects = projects.filter((project: Project) => {
     const matchesSearch = project.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          project.municipality.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          project.channel.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === "all" || project.status === statusFilter;
+    
+    // Handle delayed status filter separately
+    let matchesStatus = true;
+    if (statusFilter === "atrasado") {
+      matchesStatus = isProjectDelayed(project);
+    } else if (statusFilter !== "all") {
+      matchesStatus = project.status === statusFilter;
+    }
+    
     const matchesResponsible = responsibleFilter === "all" || project.currentResponsible === responsibleFilter;
     const matchesMunicipality = !municipalityFilter || project.municipality.toLowerCase().includes(municipalityFilter.toLowerCase());
     
