@@ -71,6 +71,16 @@ The application uses optimistic updates and automatic cache invalidation for a r
 
 ## Recent Changes
 
+**November 19, 2025**: Added print functionality and fixed photo system
+- Created dedicated print page (/print) with customizable field selection
+- Users can select up to 18 different fields to include in printouts (municipality, channel, status, observations, equipment details, etc.)
+- Print page includes landscape orientation, automatic pagination, and proper headers/footers
+- Added "Imprimir" button to dashboard header for easy access
+- Fixed photo upload/delete system with better cache invalidation
+- Implemented automatic cleanup of orphaned photo records when files are missing
+- Enhanced photo serving with proper MIME types and cache headers for mobile compatibility
+- Improved delete operations to remove both database records and physical files
+
 **January 21, 2025**: Implemented login system and responsive design
 - Added secure login system with modal interface and session management (2-hour duration)
 - Integrated authentication controls with form editing permissions (default password: "admin123")
