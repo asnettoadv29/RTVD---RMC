@@ -6,13 +6,13 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { 
-  Radio, 
-  Plus, 
-  FileSpreadsheet, 
-  Clock, 
-  AlertTriangle, 
-  CheckCircle, 
+import {
+  Radio,
+  Plus,
+  FileSpreadsheet,
+  Clock,
+  AlertTriangle,
+  CheckCircle,
   FolderKanban,
   Edit,
   Eye,
@@ -20,7 +20,8 @@ import {
   LogOut,
   Shield,
   Trash2,
-  Printer
+  Printer,
+  LayoutDashboard
 } from "lucide-react";
 import { Link } from "wouter";
 import { ProjectModal } from "@/components/project-modal";
@@ -234,6 +235,13 @@ export default function Dashboard() {
                 <span className="hidden sm:inline">Exportar Excel</span>
                 <span className="sm:hidden">Excel</span>
               </Button>
+              <Link href="/floor-editor">
+                <Button variant="outline" className="w-full sm:w-auto border-amber-300 text-amber-700 hover:bg-amber-50" data-testid="button-floor-editor">
+                  <LayoutDashboard className="h-4 w-4 mr-2" />
+                  <span className="hidden sm:inline">Planta Baixa</span>
+                  <span className="sm:hidden">Planta</span>
+                </Button>
+              </Link>
               <Link href="/print">
                 <Button variant="outline" className="w-full sm:w-auto" data-testid="button-print-page">
                   <Printer className="h-4 w-4 mr-2" />

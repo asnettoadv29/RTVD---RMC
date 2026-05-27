@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ConstruPRO — Editor de Planta Baixa</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0f0e0c; --bg2:#161513; --bg3:#1a1917;
+  --surface:#222018; --surface2:#2a2724;
+  --border:#333028; --border2:#3e3a32;
+  --gold:#c9a84c; --gold2:#e8c96a; --gold3:#f5e4a8;
+  --amber:#e07b39; --text:#f0ece4; --text2:#b8b0a0; --text3:#7a7060;
+  --green:#4caf82; --red:#e05555; --blue:#5b8fd4; --cyan:#38bdf8;
+  --r:8px; --r2:5px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text)}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg2)}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* ─── HEADER ─── */
+.hdr{height:52px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:12px;flex-shrink:0}
+.logo{display:flex;align-items:center;gap:8px;font-family:'Playfair Display',serif;font-size:17px;margin-right:8px}
+.logo-ico{width:28px;height:28px;background:linear-gradient(135deg,var(--gold),var(--amber));border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.logo span{color:var(--gold)}
+.hdiv{width:1px;height:24px;background:var(--border2)}
+/* Mode buttons */
+.mode-btn{display:flex;align-items:center;gap:6px;padding:6px 13px;border-radius:var(--r2);border:1px solid transparent;background:transparent;color:var(--text3);font-size:12.5px;cursor:pointer;font-family:inherit;transition:all .15s;white-space:nowrap}
+.mode-btn:hover{background:var(--surface);color:var(--text2)}
+.mode-btn.active{background:var(--surface2);color:var(--gold2);border-color:var(--border2)}
+.mode-btn .ico{font-size:14px}
+.hspacer{flex:1}
+.hbtn{padding:6px 14px;border-radius:var(--r2);font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;display:flex;align-items:center;gap:6px;border:none}
+.hbtn-ghost{background:transparent;border:1px solid var(--border2);color:var(--text2)}
+.hbtn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+.hbtn-gold{background:linear-gradient(135deg,var(--gold),var(--amber));color:var(--bg)}
+.hbtn-gold:hover{opacity:.9}
+.hbtn-back{background:transparent;border:1px solid var(--border2);color:var(--text2);text-decoration:none;display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:var(--r2);font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s}
+.hbtn-back:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ─── LAYOUT ─── */
+.app{display:flex;height:calc(100vh - 52px)}
+
+/* ─── LEFT PANEL ─── */
+.lpanel{width:200px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.lsec{padding:12px 12px 4px}
+.lsec-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:8px}
+.tbtn{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--r2);cursor:pointer;font-size:12.5px;color:var(--text2);transition:all .15s;border:1px solid transparent;margin-bottom:2px;background:transparent;width:100%;font-family:inherit;text-align:left}
+.tbtn:hover{background:var(--surface);color:var(--text)}
+.tbtn.act{background:var(--surface2);color:var(--gold2);border-color:var(--border2)}
+.tbtn .ti{font-size:14px;width:16px;text-align:center}
+.ldiv{height:1px;background:var(--border);margin:8px 12px}
+
+/* snap / settings */
+.lrow{padding:4px 12px;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--text3)}
+.lrow input[type=number]{width:60px;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:4px 7px;border-radius:4px;font-size:12px;font-family:'DM Mono',monospace;outline:none;text-align:right}
+.lrow input:focus{border-color:var(--gold)}
+.ck-wrap{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;color:var(--text2)}
+.ck-wrap input{accent-color:var(--gold)}
+
+/* color swatches */
+.swatches{display:flex;flex-wrap:wrap;gap:5px;padding:4px 12px 10px}
+.sw{width:22px;height:22px;border-radius:4px;cursor:pointer;border:2px solid transparent;transition:all .15s}
+.sw.sel{border-color:var(--text);transform:scale(1.2)}
+
+/* ─── CANVAS AREA ─── */
+.carea{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.ctbar{height:38px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 12px;gap:6px;flex-shrink:0}
+.ctb{background:var(--surface);border:1px solid var(--border);color:var(--text2);padding:4px 11px;border-radius:4px;font-size:11.5px;cursor:pointer;font-family:inherit;transition:all .2s;display:flex;align-items:center;gap:5px}
+.ctb:hover{border-color:var(--border2);color:var(--text)}
+.ctb.danger:hover{border-color:var(--red);color:var(--red)}
+.ctb.active{border-color:var(--gold);color:var(--gold2)}
+.coord-disp{margin-left:auto;font-family:'DM Mono',monospace;font-size:11px;color:var(--text3)}
+.cwrap{flex:1;overflow:hidden;position:relative}
+#c{display:block}
+
+/* ─── RIGHT PANEL ─── */
+.rpanel{width:230px;background:var(--bg2);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0}
+.rph{padding:12px 14px 8px;border-bottom:1px solid var(--border);font-size:13px;font-weight:600;color:var(--text);display:flex;align-items:center;justify-content:space-between}
+.rph-sub{font-size:11px;color:var(--text3);font-weight:400}
+
+/* room list */
+.rlist{flex:1;overflow-y:auto}
+.ri{padding:10px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;cursor:pointer;transition:background .15s}
+.ri:hover{background:var(--surface)}
+.ri.sel{background:var(--surface2)}
+.ri-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.ri-body{flex:1;min-width:0}
+.ri-name{font-size:12.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ri-dim{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace}
+.ri-area{font-size:11.5px;font-family:'DM Mono',monospace;color:var(--gold2);flex-shrink:0}
+.ri-x{background:none;border:none;color:var(--text3);cursor:pointer;font-size:13px;padding:1px;transition:color .2s}
+.ri-x:hover{color:var(--red)}
+
+/* edit panel */
+.ep{padding:12px 14px;border-top:1px solid var(--border)}
+.ep-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text3);margin-bottom:10px}
+.fg{display:flex;flex-direction:column;gap:4px;margin-bottom:9px}
+.fg label{font-size:11px;color:var(--text2)}
+.fg input,.fg select{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:6px 9px;border-radius:4px;font-size:12.5px;font-family:inherit;outline:none;transition:border-color .2s;width:100%}
+.fg input[type=number]{font-family:'DM Mono',monospace}
+.fg input:focus,.fg select:focus{border-color:var(--gold)}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+
+/* total */
+.tstrip{padding:11px 14px;background:var(--surface);border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.tstrip-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px}
+.tstrip-val{font-family:'DM Mono',monospace;font-size:15px;color:var(--gold2)}
+
+/* ─── INLINE COTA EDITOR ─── */
+.cota-inp{position:fixed;background:var(--bg2);border:1.5px solid var(--gold);border-radius:4px;padding:4px 8px;font-family:'DM Mono',monospace;font-size:13px;color:var(--gold2);outline:none;width:90px;text-align:center;z-index:500;box-shadow:0 4px 16px rgba(0,0,0,.6)}
+
+/* ─── TOAST ─── */
+.toast{position:fixed;bottom:18px;right:18px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r);padding:10px 16px;font-size:13px;color:var(--text);display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:999;opacity:0;transform:translateY(8px);transition:all .3s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* ─── CONTEXT MENU ─── */
+.ctx-menu{position:fixed;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r2);padding:4px;z-index:600;box-shadow:0 8px 24px rgba(0,0,0,.6);min-width:160px;display:none}
+.ctx-item{padding:7px 12px;font-size:12.5px;color:var(--text2);cursor:pointer;border-radius:3px;display:flex;align-items:center;gap:8px;transition:all .1s}
+.ctx-item:hover{background:var(--surface2);color:var(--text)}
+.ctx-item.danger:hover{background:rgba(224,85,85,.1);color:var(--red)}
+.ctx-div{height:1px;background:var(--border);margin:3px 0}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="logo"><div class="logo-ico">🏗️</div>Constru<span>PRO</span></div>
+  <div class="hdiv"></div>
+  <button class="mode-btn active" id="mbDraw" onclick="setMode('draw')"><span class="ico">✏️</span> Desenhar</button>
+  <button class="mode-btn" id="mbEdit" onclick="setMode('edit')"><span class="ico">📐</span> Editar Cotas</button>
+  <button class="mode-btn" id="mbMove" onclick="setMode('move')"><span class="ico">✥</span> Mover</button>
+  <button class="mode-btn" id="mbResize" onclick="setMode('resize')"><span class="ico">⤡</span> Redimensionar</button>
+  <div class="hdiv"></div>
+  <button class="mode-btn" id="mbCotas" onclick="toggleCotas()"><span class="ico">📏</span> Cotas</button>
+  <div class="hspacer"></div>
+  <button class="hbtn hbtn-ghost" onclick="undo()">↩ Desfazer</button>
+  <button class="hbtn hbtn-ghost" onclick="clearAll()" style="color:var(--red);border-color:rgba(224,85,85,.3)">🗑</button>
+  <button class="hbtn hbtn-gold" onclick="exportFloorPlan()">Exportar →</button>
+  <div class="hdiv"></div>
+  <a class="hbtn-back" href="/" onclick="window.parent.history.back();return false;">← Voltar</a>
+</header>
+
+<div class="app">
+
+<!-- LEFT PANEL -->
+<div class="lpanel">
+  <div class="lsec">
+    <div class="lsec-lbl">Ferramentas</div>
+    <button class="tbtn act" id="tDraw" onclick="setMode('draw')"><span class="ti">⬜</span> Desenhar</button>
+    <button class="tbtn" id="tSelect" onclick="setMode('select')"><span class="ti">↖</span> Selecionar</button>
+    <button class="tbtn" id="tMove" onclick="setMode('move')"><span class="ti">✥</span> Mover</button>
+    <button class="tbtn" id="tResize" onclick="setMode('resize')"><span class="ti">⤡</span> Redimensionar</button>
+    <button class="tbtn" id="tEdit" onclick="setMode('edit')"><span class="ti">📐</span> Editar Cotas</button>
+  </div>
+  <div class="ldiv"></div>
+  <div class="lsec">
+    <div class="lsec-lbl">Tipo de Ambiente</div>
+    <button class="tbtn" onclick="setType('sala',this)"><span class="ti">🛋</span> Sala</button>
+    <button class="tbtn" onclick="setType('quarto',this)"><span class="ti">🛏</span> Quarto</button>
+    <button class="tbtn" onclick="setType('cozinha',this)"><span class="ti">🍳</span> Cozinha</button>
+    <button class="tbtn" onclick="setType('banheiro',this)"><span class="ti">🚿</span> Banheiro</button>
+    <button class="tbtn" onclick="setType('garagem',this)"><span class="ti">🚗</span> Garagem</button>
+    <button class="tbtn" onclick="setType('area',this)"><span class="ti">🌿</span> Área Serviço</button>
+    <button class="tbtn" onclick="setType('varanda',this)"><span class="ti">🌤️</span> Varanda</button>
+    <button class="tbtn" onclick="setType('outro',this)"><span class="ti">📐</span> Outro</button>
+  </div>
+  <div class="ldiv"></div>
+  <div class="lsec"><div class="lsec-lbl">Cor</div></div>
+  <div class="swatches" id="swatches"></div>
+  <div class="ldiv"></div>
+  <div class="lsec"><div class="lsec-lbl">Configurações</div></div>
+  <div class="lrow"><span>Escala (m/célula)</span><input type="number" id="scaleIn" value="0.5" min="0.1" max="5" step="0.1" oninput="scale=parseFloat(this.value)||0.5;redraw()"></div>
+  <div class="lrow"><label class="ck-wrap"><input type="checkbox" id="ckSnap" checked> Snap grade</label></div>
+  <div class="lrow"><label class="ck-wrap"><input type="checkbox" id="ckCotas" checked onchange="showCotas=this.checked;redraw()"> Exibir cotas</label></div>
+  <div class="lrow"><label class="ck-wrap"><input type="checkbox" id="ckGrid" checked onchange="showGrid=this.checked;redraw()"> Grade</label></div>
+  <div class="lrow"><label class="ck-wrap"><input type="checkbox" id="ckFill" checked onchange="showFill=this.checked;redraw()"> Preenchimento</label></div>
+  <div class="ldiv"></div>
+  <div class="lsec" style="padding-bottom:12px">
+    <button class="tbtn" onclick="addPreset()"><span class="ti">➕</span> Cômodo rápido</button>
+    <button class="tbtn" onclick="autoLayout()"><span class="ti">🏠</span> Layout kitnet</button>
+  </div>
+</div>
+
+<!-- CANVAS -->
+<div class="carea">
+  <div class="ctbar">
+    <button class="ctb" onclick="zoomIn()">🔍 +</button>
+    <button class="ctb" onclick="zoomOut()">🔍 −</button>
+    <button class="ctb" onclick="zoomFit()">⊡ Ajustar</button>
+    <button class="ctb" onclick="toggleGrid()">⊞ Grade</button>
+    <button class="ctb active" id="ctbCotas" onclick="toggleCotas()">📏 Cotas</button>
+    <button class="ctb" onclick="undo()">↩</button>
+    <button class="ctb danger" onclick="clearAll()">🗑 Limpar</button>
+    <span class="coord-disp" id="coordDisp">x: 0,00m  y: 0,00m</span>
+  </div>
+  <div class="cwrap" id="cwrap">
+    <canvas id="c"></canvas>
+  </div>
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="rpanel">
+  <div class="rph">
+    Cômodos <span class="rph-sub" id="rCount">0 ambientes</span>
+  </div>
+  <div class="rlist" id="rlist">
+    <div id="rEmpty" style="padding:28px 14px;text-align:center;color:var(--text3);font-size:12.5px">
+      <div style="font-size:30px;margin-bottom:8px;opacity:.35">🏠</div>
+      Nenhum cômodo ainda.<br>Use ✏️ Desenhar para começar.
+    </div>
+  </div>
+  <div class="tstrip">
+    <div><div class="tstrip-lbl">Área Total</div><div class="tstrip-val" id="tTotal">0,00 m²</div></div>
+    <button class="hbtn hbtn-gold" style="font-size:11.5px;padding:5px 12px" onclick="toast('🚀 Enviado ao orçamento!')">Usar →</button>
+  </div>
+  <!-- edit panel -->
+  <div class="ep" id="ep" style="display:none">
+    <div class="ep-title">✏️ Editar Cômodo</div>
+    <div class="fg"><label>Nome</label><input id="eName" type="text" oninput="updateSel()"></div>
+    <div class="fg"><label>Tipo</label>
+      <select id="eType" onchange="updateSel()">
+        <option value="sala">Sala</option><option value="quarto">Quarto</option>
+        <option value="cozinha">Cozinha</option><option value="banheiro">Banheiro</option>
+        <option value="garagem">Garagem</option><option value="area">Área Serviço</option>
+        <option value="varanda">Varanda</option><option value="outro">Outro</option>
+      </select>
+    </div>
+    <div class="fg2">
+      <div class="fg"><label>Largura (m)</label><input id="eW" type="number" step="0.05" min="0.1" oninput="updateDims()"></div>
+      <div class="fg"><label>Altura (m)</label><input id="eH" type="number" step="0.05" min="0.1" oninput="updateDims()"></div>
+    </div>
+    <div class="fg2">
+      <div class="fg"><label>X (m)</label><input id="eX" type="number" step="0.05" oninput="updatePos()"></div>
+      <div class="fg"><label>Y (m)</label><input id="eY" type="number" step="0.05" oninput="updatePos()"></div>
+    </div>
+    <div class="fg"><label>Área</label>
+      <input readonly style="color:var(--gold2);background:var(--surface2);" id="eArea" value="0,00 m²">
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- INLINE COTA INPUT -->
+<input class="cota-inp" id="cotaInp" style="display:none" type="text" onkeydown="cotaKey(event)" onblur="cotaBlur()">
+
+<!-- CONTEXT MENU -->
+<div class="ctx-menu" id="ctxMenu">
+  <div class="ctx-item" onclick="ctx_duplicate()">⧉ Duplicar</div>
+  <div class="ctx-item" onclick="ctx_rename()">✏️ Renomear</div>
+  <div class="ctx-div"></div>
+  <div class="ctx-item" onclick="ctx_bringFront()">⬆ Trazer à frente</div>
+  <div class="ctx-item" onclick="ctx_sendBack()">⬇ Enviar atrás</div>
+  <div class="ctx-div"></div>
+  <div class="ctx-item danger" onclick="ctx_delete()">🗑 Excluir</div>
+</div>
+
+<div class="toast" id="toastEl"><span id="toastMsg"></span></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const wrap = document.getElementById('cwrap');
+
+const CELL = 20;   // px per grid unit
+let scale  = 0.5;  // meters per grid unit
+let zoom   = 1.0;
+let offX   = 40, offY = 40;
+
+let rooms      = [];
+let selRoom    = null;
+let mode       = 'draw';      // draw | select | move | resize | edit
+let curType    = 'sala';
+let curColor   = '#c9a84c';
+let showCotas  = true;
+let showGrid   = true;
+let showFill   = true;
+
+let drawing    = false;
+let drawStart  = null;
+
+let dragging   = false;
+let dragOff    = {x:0,y:0};
+
+let resizing   = false;
+let resizeHandle = null;
+let resizeStart  = null;
+let resizeOrig   = null;
+
+let editCota   = null;
+
+let history    = [];
+
+let mouseM     = {x:0,y:0};
+
+const COLORS = ['#c9a84c','#e07b39','#5b8fd4','#4caf82','#e05555','#8b5cf6','#06b6d4','#f59e0b','#10b981','#ec4899','#94a3b8','#a78bfa'];
+const TNAMES  = {sala:'Sala',quarto:'Quarto',cozinha:'Cozinha',banheiro:'Banheiro',garagem:'Garagem',area:'Área de Serviço',varanda:'Varanda',outro:'Ambiente'};
+const TICOS   = {sala:'🛋',quarto:'🛏',cozinha:'🍳',banheiro:'🚿',garagem:'🚗',area:'🌿',varanda:'🌤️',outro:'📐'};
+
+// ─── COORD UTILS ───
+function mToPx(m){return m/scale*CELL*zoom}
+function pxToM(p){return p*scale/(CELL*zoom)}
+function cvX(mx){return mx/scale*CELL*zoom + offX}
+function cvY(my){return my/scale*CELL*zoom + offY}
+function invX(px){return (px-offX)*scale/(CELL*zoom)}
+function invY(py){return (py-offY)*scale/(CELL*zoom)}
+function snap(m){
+  if(!document.getElementById('ckSnap').checked)return m;
+  const unit=scale;
+  return Math.round(m/unit)*unit;
+}
+
+// ─── INIT SWATCHES ───
+const sw = document.getElementById('swatches');
+COLORS.forEach(c=>{
+  const d=document.createElement('div');
+  d.className='sw'+(c===curColor?' sel':'');
+  d.style.background=c;
+  d.onclick=()=>{curColor=c;document.querySelectorAll('.sw').forEach(x=>x.classList.remove('sel'));d.classList.add('sel')};
+  sw.appendChild(d);
+});
+
+// ═══════════════════════════════════════════════════════════
+//  DRAWING
+// ═══════════════════════════════════════════════════════════
+function resizeCanvas(){
+  const r=wrap.getBoundingClientRect();
+  cv.width=r.width; cv.height=r.height; redraw();
+}
+window.addEventListener('resize',resizeCanvas);
+
+function redraw(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  if(showGrid) drawGrid();
+  rooms.forEach(r=>drawRoom(r,r===selRoom));
+  if(drawing && drawStart) drawPreview();
+}
+
+function drawGrid(){
+  const step=CELL*zoom;
+  ctx.save();
+  ctx.strokeStyle='rgba(50,48,40,.55)'; ctx.lineWidth=.4;
+  for(let x=offX%step;x<cv.width;x+=step){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,cv.height);ctx.stroke()}
+  for(let y=offY%step;y<cv.height;y+=step){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(cv.width,y);ctx.stroke()}
+  const mStep=step*(2/scale);
+  ctx.strokeStyle='rgba(60,56,44,.7)'; ctx.lineWidth=.7;
+  for(let x=offX%mStep;x<cv.width;x+=mStep){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,cv.height);ctx.stroke()}
+  for(let y=offY%mStep;y<cv.height;y+=mStep){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(cv.width,y);ctx.stroke()}
+  ctx.restore();
+}
+
+function drawRoom(r, isSel){
+  const px=cvX(r.x), py=cvY(r.y);
+  const pw=mToPx(r.w), ph=mToPx(r.h);
+
+  ctx.save();
+
+  if(showFill){
+    ctx.fillStyle = r.color+'22';
+    ctx.fillRect(px,py,pw,ph);
+    const hSize=8;
+    ctx.strokeStyle=r.color+'30'; ctx.lineWidth=.8;
+    ctx.beginPath();
+    for(let i=px;i<=px+pw;i+=hSize){ctx.moveTo(i,py);ctx.lineTo(i,py+4);ctx.moveTo(i,py+ph-4);ctx.lineTo(i,py+ph)}
+    for(let i=py;i<=py+ph;i+=hSize){ctx.moveTo(px,i);ctx.lineTo(px+4,i);ctx.moveTo(px+pw-4,i);ctx.lineTo(px+pw,i)}
+    ctx.stroke();
+  }
+
+  ctx.strokeStyle = isSel ? '#f5e4a8' : r.color;
+  ctx.lineWidth = isSel ? 2.5 : 1.8;
+  ctx.strokeRect(px,py,pw,ph);
+
+  const cx=px+pw/2, cy=py+ph/2;
+  if(pw>44 && ph>34){
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillStyle='#f0ece4dd';
+    ctx.font=`bold ${Math.max(10,12*zoom)}px DM Sans,sans-serif`;
+    ctx.fillText((TICOS[r.type]||'📐')+' '+r.name, cx, cy-(ph>50?10:0)*zoom);
+    if(ph>50){
+      ctx.font=`${Math.max(9,10*zoom)}px DM Mono,monospace`;
+      ctx.fillStyle=r.color+'cc';
+      ctx.fillText(`${r.w.toFixed(2)}×${r.h.toFixed(2)} m — ${(r.w*r.h).toFixed(2)}m²`,cx,cy+10*zoom);
+    }
+  }
+
+  if(showCotas) drawCotas(r, px, py, pw, ph, isSel);
+  if(isSel && (mode==='resize'||mode==='select')) drawHandles(px,py,pw,ph);
+
+  ctx.restore();
+}
+
+const COTA_OFF = 28;
+
+function drawCotas(r, px, py, pw, ph, isSel){
+  ctx.save();
+  const ac = isSel ? '#f5e4a8' : '#a09070';
+  const tc = isSel ? '#f5e4a8' : '#c9a84c';
+  ctx.strokeStyle=ac; ctx.fillStyle=tc; ctx.lineWidth=isSel?1.2:1;
+
+  const wLabel = r.w.toFixed(2)+'m';
+  const hLabel = r.h.toFixed(2)+'m';
+  const fSize  = Math.max(9, 11*zoom);
+
+  drawDimLine(ctx, px, py - COTA_OFF*zoom, px+pw, py - COTA_OFF*zoom, wLabel, 'h', ac, tc, fSize, isSel);
+  drawDimLine(ctx, px, py+ph + COTA_OFF*zoom, px+pw, py+ph + COTA_OFF*zoom, wLabel, 'h', ac, tc, fSize, isSel);
+  drawDimLine(ctx, px - COTA_OFF*zoom, py, px - COTA_OFF*zoom, py+ph, hLabel, 'v', ac, tc, fSize, isSel);
+  drawDimLine(ctx, px+pw + COTA_OFF*zoom, py, px+pw + COTA_OFF*zoom, py+ph, hLabel, 'v', ac, tc, fSize, isSel);
+
+  ctx.restore();
+}
+
+function drawDimLine(ctx, x1,y1,x2,y2, label, dir, ac, tc, fSize, isSel){
+  const TICK=6*zoom, ARR=7*zoom;
+  ctx.strokeStyle=ac; ctx.lineWidth=isSel?1.2:.85;
+
+  if(dir==='h'){
+    ctx.beginPath(); ctx.moveTo(x1,y1-TICK); ctx.lineTo(x1,y1+TICK); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x2,y1-TICK); ctx.lineTo(x2,y1+TICK); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y1); ctx.stroke();
+    drawArrow(ctx,x1,y1,1,0,ARR,ac);
+    drawArrow(ctx,x2,y1,-1,0,ARR,ac);
+    ctx.save();
+    ctx.textAlign='center'; ctx.textBaseline='bottom';
+    ctx.fillStyle=tc; ctx.font=`${fSize}px DM Mono,monospace`;
+    const mx=(x1+x2)/2;
+    const tw=ctx.measureText(label).width+8;
+    ctx.fillStyle='rgba(15,14,12,.75)';
+    ctx.fillRect(mx-tw/2, y1-fSize-4, tw, fSize+4);
+    ctx.fillStyle=tc; ctx.font=`${fSize}px DM Mono,monospace`;
+    ctx.fillText(label, mx, y1-2);
+    ctx.restore();
+  } else {
+    ctx.beginPath(); ctx.moveTo(x1-TICK,y1); ctx.lineTo(x1+TICK,y1); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x1-TICK,y2); ctx.lineTo(x1+TICK,y2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x1,y2); ctx.stroke();
+    drawArrow(ctx,x1,y1,0,1,ARR,ac);
+    drawArrow(ctx,x1,y2,0,-1,ARR,ac);
+    ctx.save();
+    const my=(y1+y2)/2;
+    ctx.translate(x1, my);
+    ctx.rotate(-Math.PI/2);
+    ctx.textAlign='center'; ctx.textBaseline='bottom';
+    const tw=ctx.measureText(label).width+8;
+    ctx.fillStyle='rgba(15,14,12,.75)';
+    ctx.fillRect(-tw/2, -fSize-4, tw, fSize+4);
+    ctx.fillStyle=tc; ctx.font=`${fSize}px DM Mono,monospace`;
+    ctx.fillText(label, 0, -2);
+    ctx.restore();
+  }
+}
+
+function drawArrow(ctx,x,y,dx,dy,size,color){
+  ctx.save(); ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=1;
+  ctx.beginPath();
+  const px1=x+dx*size-dy*size*.35, py1=y+dy*size-dx*size*.35;
+  const px2=x+dx*size+dy*size*.35, py2=y+dy*size+dx*size*.35;
+  ctx.moveTo(px1,py1); ctx.lineTo(x,y); ctx.lineTo(px2,py2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawHandles(px,py,pw,ph){
+  const hs=7*zoom;
+  const pts=[
+    [px,py,'nw'],[px+pw/2,py,'n'],[px+pw,py,'ne'],
+    [px,py+ph/2,'w'],[px+pw,py+ph/2,'e'],
+    [px,py+ph,'sw'],[px+pw/2,py+ph,'s'],[px+pw,py+ph,'se'],
+  ];
+  pts.forEach(([hx,hy,id])=>{
+    ctx.fillStyle= id.length===1 ? '#5b8fd4' : '#f5e4a8';
+    ctx.strokeStyle='#0f0e0c'; ctx.lineWidth=1;
+    ctx.beginPath();
+    ctx.rect(hx-hs/2, hy-hs/2, hs, hs);
+    ctx.fill(); ctx.stroke();
+  });
+}
+
+function drawPreview(){
+  if(!drawStart) return;
+  const {x:sx,y:sy} = drawStart;
+  const ex=snap(mouseM.x), ey=snap(mouseM.y);
+  const px=cvX(Math.min(sx,ex)), py=cvY(Math.min(sy,ey));
+  const pw=mToPx(Math.abs(ex-sx)), ph=mToPx(Math.abs(ey-sy));
+  ctx.save();
+  ctx.fillStyle=curColor+'18'; ctx.fillRect(px,py,pw,ph);
+  ctx.strokeStyle=curColor; ctx.lineWidth=1.5;
+  ctx.setLineDash([5,4]); ctx.strokeRect(px,py,pw,ph); ctx.setLineDash([]);
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillStyle=curColor; ctx.font='11px DM Mono,monospace';
+  if(pw>40&&ph>20) ctx.fillText(`${Math.abs(ex-sx).toFixed(2)}m × ${Math.abs(ey-sy).toFixed(2)}m`,px+pw/2,py+ph/2);
+  ctx.restore();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  HIT TESTING
+// ═══════════════════════════════════════════════════════════
+function hitRoom(mx,my){
+  for(let i=rooms.length-1;i>=0;i--){
+    const r=rooms[i];
+    if(mx>=r.x&&mx<=r.x+r.w&&my>=r.y&&my<=r.y+r.h) return r;
+  }
+  return null;
+}
+
+function hitHandle(r,mx,my){
+  const hs=7*zoom/mToPx(1)*scale;
+  const pts=[
+    [r.x,r.y,'nw'],[r.x+r.w/2,r.y,'n'],[r.x+r.w,r.y,'ne'],
+    [r.x,r.y+r.h/2,'w'],[r.x+r.w,r.y+r.h/2,'e'],
+    [r.x,r.y+r.h,'sw'],[r.x+r.w/2,r.y+r.h,'s'],[r.x+r.w,r.y+r.h,'se'],
+  ];
+  for(const [hx,hy,id] of pts){
+    if(Math.abs(mx-hx)<hs&&Math.abs(my-hy)<hs) return id;
+  }
+  return null;
+}
+
+function hitCota(r, mx, my){
+  const off = pxToM(COTA_OFF*zoom);
+  const cx=r.x+r.w/2, cy=r.y+r.h/2;
+  const dx=mx-cx, dy=my-cy;
+  if(Math.abs(dx)<r.w*.45 && dy<-r.h/2-off*.1 && dy>-r.h/2-off*1.9) return 'top';
+  if(Math.abs(dx)<r.w*.45 && dy>r.h/2+off*.1 && dy<r.h/2+off*1.9) return 'bottom';
+  if(Math.abs(dy)<r.h*.45 && dx<-r.w/2-off*.1 && dx>-r.w/2-off*1.9) return 'left';
+  if(Math.abs(dy)<r.h*.45 && dx>r.w/2+off*.1 && dx<r.w/2+off*1.9) return 'right';
+  return null;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  EVENTS
+// ═══════════════════════════════════════════════════════════
+function getM(e){
+  const r=cv.getBoundingClientRect();
+  const px=(e.clientX||e.touches?.[0]?.clientX||0)-r.left;
+  const py=(e.clientY||e.touches?.[0]?.clientY||0)-r.top;
+  return {x:invX(px), y:invY(py), px, py};
+}
+
+cv.addEventListener('contextmenu',e=>{
+  e.preventDefault();
+  const {x,y}=getM(e);
+  const r=hitRoom(x,y);
+  if(r){selRoom=r; redraw(); showCtxMenu(e.clientX,e.clientY);}
+});
+
+cv.addEventListener('mousedown',e=>{
+  if(e.button===2) return;
+  hideCtxMenu();
+  const {x,y,px,py}=getM(e);
+  saveHistory();
+
+  if(mode==='draw'){
+    drawing=true; drawStart={x:snap(x),y:snap(y)};
+  }
+  else if(mode==='edit'){
+    let found=false;
+    if(selRoom){
+      const face=hitCota(selRoom,x,y);
+      if(face){ openCotaEdit(selRoom,face); found=true; }
+    }
+    if(!found){
+      const r=hitRoom(x,y);
+      if(r){selRoom=r; updateRightPanel(); redraw();}
+    }
+  }
+  else if(mode==='select'||mode==='move'){
+    if(selRoom){
+      const h=hitHandle(selRoom,x,y);
+      if(h && mode==='select'){
+        resizing=true; resizeHandle=h;
+        resizeStart={x,y};
+        resizeOrig={x:selRoom.x,y:selRoom.y,w:selRoom.w,h:selRoom.h};
+        return;
+      }
+    }
+    const r=hitRoom(x,y);
+    if(r){
+      selRoom=r;
+      if(mode==='move'||mode==='select'){
+        dragging=true;
+        dragOff={x:x-r.x, y:y-r.y};
+      }
+      updateRightPanel();
+    } else {
+      selRoom=null; updateRightPanel();
+    }
+    redraw();
+  }
+  else if(mode==='resize'){
+    if(selRoom){
+      const h=hitHandle(selRoom,x,y);
+      if(h){
+        resizing=true; resizeHandle=h;
+        resizeStart={x,y};
+        resizeOrig={x:selRoom.x,y:selRoom.y,w:selRoom.w,h:selRoom.h};
+      }
+    }
+    const r=hitRoom(x,y);
+    if(r&&!resizing){selRoom=r;updateRightPanel();redraw();}
+  }
+});
+
+cv.addEventListener('mousemove',e=>{
+  const {x,y,px,py}=getM(e);
+  mouseM={x,y};
+  document.getElementById('coordDisp').textContent=`x: ${x.toFixed(2)}m  y: ${y.toFixed(2)}m`;
+
+  if(drawing){ redraw(); return; }
+
+  if(dragging && selRoom){
+    selRoom.x = snap(x-dragOff.x);
+    selRoom.y = snap(y-dragOff.y);
+    updateRightPanel(); redraw(); return;
+  }
+
+  if(resizing && selRoom && resizeOrig){
+    const dx=x-resizeStart.x, dy=y-resizeStart.y;
+    const o=resizeOrig;
+    const H=resizeHandle;
+    let nx=o.x, ny=o.y, nw=o.w, nh=o.h;
+    if(H.includes('e')) nw=snap(Math.max(.2,o.w+dx));
+    if(H.includes('s')) nh=snap(Math.max(.2,o.h+dy));
+    if(H.includes('w')){ nx=snap(o.x+dx); nw=snap(Math.max(.2,o.w-dx)); }
+    if(H.includes('n')){ ny=snap(o.y+dy); nh=snap(Math.max(.2,o.h-dy)); }
+    selRoom.x=nx; selRoom.y=ny; selRoom.w=nw; selRoom.h=nh;
+    updateRightPanel(); redraw(); return;
+  }
+
+  let cur='default';
+  if(mode==='draw') cur='crosshair';
+  else if(mode==='move') cur='grab';
+  else if(selRoom&&(mode==='resize'||mode==='select')){
+    const h=hitHandle(selRoom,x,y);
+    if(h) cur=({n:'n-resize',s:'s-resize',e:'e-resize',w:'w-resize',ne:'ne-resize',nw:'nw-resize',se:'se-resize',sw:'sw-resize'})[h]||'pointer';
+  }
+  else if(mode==='edit'&&selRoom){
+    const face=hitCota(selRoom,x,y);
+    cur = face ? 'text' : 'default';
+  }
+  cv.style.cursor=cur;
+  redraw();
+});
+
+cv.addEventListener('mouseup',e=>{
+  if(drawing){
+    drawing=false;
+    const sx=drawStart.x, sy=drawStart.y;
+    const ex=snap(mouseM.x), ey=snap(mouseM.y);
+    const w=Math.abs(ex-sx), h=Math.abs(ey-sy);
+    if(w>.15&&h>.15){
+      const cnt=rooms.filter(r=>r.type===curType).length+1;
+      const name=(TNAMES[curType]||'Ambiente')+(cnt>1?' '+cnt:'');
+      rooms.push({x:Math.min(sx,ex),y:Math.min(sy,ey),w,h,name,type:curType,color:curColor});
+      updateRoomList(); redraw();
+    }
+    drawStart=null;
+  }
+  dragging=false; resizing=false; resizeHandle=null; resizeOrig=null;
+});
+
+cv.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const {px,py}=getM(e);
+  const factor=e.deltaY<0?1.12:.89;
+  const mx=invX(px), my=invY(py);
+  zoom=Math.max(.15,Math.min(6,zoom*factor));
+  offX=px-mx/scale*CELL*zoom;
+  offY=py-my/scale*CELL*zoom;
+  redraw();
+},{passive:false});
+
+// ═══════════════════════════════════════════════════════════
+//  INLINE COTA EDITOR
+// ═══════════════════════════════════════════════════════════
+let cotaTarget=null;
+
+function openCotaEdit(r, face){
+  const px=cvX(r.x), py=cvY(r.y), pw=mToPx(r.w), ph=mToPx(r.h);
+  const off=COTA_OFF*zoom;
+  let sx,sy;
+  if(face==='top')    { sx=px+pw/2-45; sy=py-off-22; }
+  if(face==='bottom') { sx=px+pw/2-45; sy=py+ph+off+2; }
+  if(face==='left')   { sx=px-off-52;  sy=py+ph/2-14; }
+  if(face==='right')  { sx=px+pw+off+2; sy=py+ph/2-14; }
+
+  const inp=document.getElementById('cotaInp');
+  inp.style.left=(sx+wrap.getBoundingClientRect().left)+'px';
+  inp.style.top =(sy+wrap.getBoundingClientRect().top)+'px';
+  cotaTarget={r,face};
+  const val=(face==='top'||face==='bottom') ? r.w.toFixed(2) : r.h.toFixed(2);
+  inp.value=val;
+  inp.style.display='block';
+  inp.focus(); inp.select();
+}
+
+function cotaKey(e){
+  if(e.key==='Enter') applyCota();
+  if(e.key==='Escape') closeCotaInp();
+}
+function cotaBlur(){ setTimeout(closeCotaInp,120); }
+function applyCota(){
+  if(!cotaTarget) return;
+  const val=parseFloat(document.getElementById('cotaInp').value);
+  if(isNaN(val)||val<=0) return closeCotaInp();
+  saveHistory();
+  const {r,face}=cotaTarget;
+  if(face==='top'||face==='bottom') r.w=Math.max(.1,val);
+  else r.h=Math.max(.1,val);
+  closeCotaInp();
+  updateRightPanel(); updateRoomList(); redraw();
+  toast('✅ Cota atualizada: '+val.toFixed(2)+'m');
+}
+function closeCotaInp(){
+  document.getElementById('cotaInp').style.display='none';
+  cotaTarget=null; redraw();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  MODE & TOOLS
+// ═══════════════════════════════════════════════════════════
+function setMode(m){
+  mode=m;
+  ['draw','edit','move','resize'].forEach(x=>{
+    const b=document.getElementById('mb'+x.charAt(0).toUpperCase()+x.slice(1));
+    if(b) b.classList.toggle('active',x===m);
+  });
+  ['tDraw','tSelect','tMove','tResize','tEdit'].forEach(id=>{
+    const map={tDraw:'draw',tSelect:'select',tMove:'move',tResize:'resize',tEdit:'edit'};
+    document.getElementById(id)?.classList.toggle('act',map[id]===m);
+  });
+  const hints={draw:'✏️ Clique e arraste para desenhar um cômodo',select:'↖ Clique para selecionar · Arraste para mover · Handles para redimensionar',move:'✥ Arraste o cômodo para reposicioná-lo',resize:'⤡ Arraste os handles para redimensionar',edit:'📐 Clique em uma cota para editá-la diretamente'};
+  toast(hints[m]||'');
+  redraw();
+}
+
+function setType(t, el){
+  curType=t;
+  document.querySelectorAll('.lpanel .tbtn:not([id])').forEach(b=>b.classList.remove('act'));
+  el.classList.add('act');
+}
+
+function toggleCotas(){
+  showCotas=!showCotas;
+  document.getElementById('ckCotas').checked=showCotas;
+  document.getElementById('ctbCotas').classList.toggle('active',showCotas);
+  redraw();
+}
+function toggleGrid(){
+  showGrid=!showGrid;
+  document.getElementById('ckGrid').checked=showGrid;
+  redraw();
+}
+function zoomIn(){ zoom=Math.min(zoom*1.2,6); redraw(); }
+function zoomOut(){ zoom=Math.max(zoom/1.2,.15); redraw(); }
+function zoomFit(){
+  if(!rooms.length){ zoom=1; offX=40; offY=40; redraw(); return; }
+  const minX=Math.min(...rooms.map(r=>r.x));
+  const minY=Math.min(...rooms.map(r=>r.y));
+  const maxX=Math.max(...rooms.map(r=>r.x+r.w));
+  const maxY=Math.max(...rooms.map(r=>r.y+r.h));
+  const margin=80;
+  const zx=(cv.width -margin*2)/((maxX-minX)/scale*CELL);
+  const zy=(cv.height-margin*2)/((maxY-minY)/scale*CELL);
+  zoom=Math.min(zx,zy,.8)||.8;
+  offX=margin; offY=margin;
+  redraw();
+}
+
+function exportFloorPlan(){
+  const link=document.createElement('a');
+  link.download='planta-baixa.png';
+  link.href=cv.toDataURL('image/png');
+  link.click();
+  toast('📤 Planta exportada como imagem!');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  RIGHT PANEL
+// ═══════════════════════════════════════════════════════════
+function updateRoomList(){
+  const list=document.getElementById('rlist');
+  const empty=document.getElementById('rEmpty');
+  document.getElementById('rCount').textContent=rooms.length+' ambiente'+(rooms.length!==1?'s':'');
+  if(!rooms.length){
+    list.innerHTML=''; list.appendChild(empty);
+    document.getElementById('tTotal').textContent='0,00 m²';
+    return;
+  }
+  if(empty.parentNode===list) list.removeChild(empty);
+  list.innerHTML='';
+  let total=0;
+  rooms.forEach((r,i)=>{
+    const area=r.w*r.h; total+=area;
+    const div=document.createElement('div');
+    div.className='ri'+(r===selRoom?' sel':'');
+    div.innerHTML=`<div class="ri-dot" style="background:${r.color}"></div>
+      <div class="ri-body"><div class="ri-name">${r.name}</div><div class="ri-dim">${r.w.toFixed(2)}m × ${r.h.toFixed(2)}m</div></div>
+      <div class="ri-area">${area.toFixed(2)}m²</div>
+      <button class="ri-x" onclick="delRoom(${i},event)">✕</button>`;
+    div.onclick=ev=>{if(ev.target.classList.contains('ri-x'))return;selRoom=r;updateRoomList();updateEditPanel();redraw()};
+    list.appendChild(div);
+  });
+  document.getElementById('tTotal').textContent=total.toFixed(2)+' m²';
+}
+
+function updateEditPanel(){
+  const ep=document.getElementById('ep');
+  if(!selRoom){ep.style.display='none';return;}
+  ep.style.display='block';
+  document.getElementById('eName').value=selRoom.name;
+  document.getElementById('eType').value=selRoom.type;
+  document.getElementById('eW').value=selRoom.w.toFixed(3);
+  document.getElementById('eH').value=selRoom.h.toFixed(3);
+  document.getElementById('eX').value=selRoom.x.toFixed(3);
+  document.getElementById('eY').value=selRoom.y.toFixed(3);
+  document.getElementById('eArea').value=(selRoom.w*selRoom.h).toFixed(2)+' m²';
+}
+
+function updateRightPanel(){ updateRoomList(); updateEditPanel(); }
+
+function updateSel(){
+  if(!selRoom)return;
+  selRoom.name=document.getElementById('eName').value;
+  selRoom.type=document.getElementById('eType').value;
+  updateRoomList(); redraw();
+}
+function updateDims(){
+  if(!selRoom)return;
+  const w=parseFloat(document.getElementById('eW').value);
+  const h=parseFloat(document.getElementById('eH').value);
+  if(w>.05) selRoom.w=w;
+  if(h>.05) selRoom.h=h;
+  document.getElementById('eArea').value=(selRoom.w*selRoom.h).toFixed(2)+' m²';
+  updateRoomList(); redraw();
+}
+function updatePos(){
+  if(!selRoom)return;
+  const x=parseFloat(document.getElementById('eX').value);
+  const y=parseFloat(document.getElementById('eY').value);
+  if(!isNaN(x)) selRoom.x=x;
+  if(!isNaN(y)) selRoom.y=y;
+  redraw();
+}
+
+function delRoom(i,e){
+  e.stopPropagation();
+  saveHistory();
+  if(rooms[i]===selRoom) selRoom=null;
+  rooms.splice(i,1);
+  updateRightPanel(); redraw();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  CONTEXT MENU
+// ═══════════════════════════════════════════════════════════
+function showCtxMenu(x,y){
+  const m=document.getElementById('ctxMenu');
+  m.style.left=x+'px'; m.style.top=y+'px'; m.style.display='block';
+}
+function hideCtxMenu(){ document.getElementById('ctxMenu').style.display='none'; }
+document.addEventListener('click',hideCtxMenu);
+function ctx_duplicate(){
+  if(!selRoom)return; saveHistory();
+  const r={...selRoom,x:selRoom.x+.5,y:selRoom.y+.5};
+  rooms.push(r); selRoom=r; updateRightPanel(); redraw();
+}
+function ctx_rename(){
+  if(!selRoom)return;
+  const n=prompt('Nome do cômodo:',selRoom.name);
+  if(n!=null){selRoom.name=n; updateRightPanel(); redraw();}
+}
+function ctx_bringFront(){
+  if(!selRoom)return; saveHistory();
+  const i=rooms.indexOf(selRoom); if(i<rooms.length-1){rooms.splice(i,1);rooms.push(selRoom);} redraw();
+}
+function ctx_sendBack(){
+  if(!selRoom)return; saveHistory();
+  const i=rooms.indexOf(selRoom); if(i>0){rooms.splice(i,1);rooms.unshift(selRoom);} redraw();
+}
+function ctx_delete(){
+  if(!selRoom)return; saveHistory();
+  rooms.splice(rooms.indexOf(selRoom),1); selRoom=null; updateRightPanel(); redraw();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  PRESETS & HISTORY
+// ═══════════════════════════════════════════════════════════
+function addPreset(){
+  saveHistory();
+  const p=[
+    {name:'Sala de Estar',type:'sala',color:'#c9a84c',w:4.5,h:3.8},
+    {name:'Quarto',type:'quarto',color:'#5b8fd4',w:3.5,h:3.2},
+    {name:'Banheiro',type:'banheiro',color:'#4caf82',w:2,h:2.2},
+    {name:'Cozinha',type:'cozinha',color:'#e07b39',w:3,h:2.8},
+  ][rooms.length%4];
+  const ox=(rooms.length%4)*.5+.5, oy=Math.floor(rooms.length/4)*.5+.5;
+  rooms.push({...p,x:ox,y:oy});
+  updateRoomList(); redraw();
+}
+
+function autoLayout(){
+  saveHistory(); rooms=[];
+  rooms=[
+    {name:'Studio / Sala-Quarto',type:'sala',color:'#c9a84c',x:.3,y:.3,w:5.2,h:4.0},
+    {name:'Cozinha Americana',   type:'cozinha',color:'#e07b39',x:5.8,y:.3,w:2.8,h:2.4},
+    {name:'Banheiro',            type:'banheiro',color:'#4caf82',x:5.8,y:3.0,w:2.0,h:1.8},
+    {name:'Varanda',             type:'varanda',color:'#38bdf8',x:.3,y:4.6,w:3.0,h:1.5},
+    {name:'Área de Serviço',     type:'area',color:'#8b5cf6',x:3.6,y:4.6,w:2.5,h:1.5},
+  ];
+  selRoom=null; updateRightPanel(); redraw();
+  toast('🏠 Kitnet de demonstração carregada!');
+}
+
+function saveHistory(){
+  history.push(JSON.parse(JSON.stringify({rooms,sel:selRoom?rooms.indexOf(selRoom):-1})));
+  if(history.length>40) history.shift();
+}
+function undo(){
+  if(!history.length){toast('⚠️ Nada para desfazer');return;}
+  const s=history.pop();
+  rooms=s.rooms;
+  selRoom=s.sel>=0?rooms[s.sel]:null;
+  updateRightPanel(); redraw();
+  toast('↩ Ação desfeita');
+}
+function clearAll(){
+  if(!rooms.length)return;
+  saveHistory(); rooms=[]; selRoom=null; updateRightPanel(); redraw();
+  toast('🗑 Planta limpa');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════════════════════
+function toast(msg){
+  const t=document.getElementById('toastEl');
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════
+resizeCanvas();
+autoLayout();
+setTimeout(()=>{ zoomFit(); setMode('edit'); toast('📐 Modo Editar Cotas ativo — clique em qualquer cota para editar'); },300);
+</script>
+</body>
+</html>
