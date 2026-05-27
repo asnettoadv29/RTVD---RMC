@@ -6,12 +6,14 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/dashboard";
 import PrintPage from "@/pages/print";
+import FloorEditor from "@/pages/floor-editor";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Dashboard} />
       <Route path="/print" component={PrintPage} />
+      <Route path="/floor-editor" component={FloorEditor} />
       <Route component={NotFound} />
     </Switch>
   );
